@@ -204,6 +204,7 @@ export function HomeView({
         onSelectSubject={onSelectSubject}
         onOpenItem={onOpenItem}
         onNavigateTab={onNavigateTab}
+        isPremium={state.plan === "premium"}
         lang={lang}
       />
 

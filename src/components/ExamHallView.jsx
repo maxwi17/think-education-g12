@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Award, Bookmark, CheckCircle2, Circle, FileCheck2 } from "lucide-react";
+import { ArrowUpRight, Award, Bookmark, CheckCircle2, Circle, Crown, FileCheck2, Sparkles } from "lucide-react";
 import { ALL_ITEMS, SUBJECTS } from "../data/curriculum";
 
-const LEVELS = ["All", "Official Past Paper", "Foundation", "Mastery", "Distinction"];
+const LEVELS = ["All", "Past Paper", "Foundation", "Mastery", "Distinction"];
 
 export function ExamHallView({
   state,
+  isPremium,
+  onOpenPremium,
   onOpenItem,
   onToggleComplete,
   onToggleBookmark,
@@ -13,6 +15,7 @@ export function ExamHallView({
   lang,
   t,
 }) {
+  const isMy = lang === "my";
   const [subjectFilter, setSubjectFilter] = useState("all");
   const [levelFilter, setLevelFilter] = useState("All");
   const [editingScoreId, setEditingScoreId] = useState(null);
@@ -26,8 +29,12 @@ export function ExamHallView({
     return allExams.filter((exam) => {
       if (subjectFilter !== "all" && exam.subjectId !== subjectFilter) return false;
       if (levelFilter !== "All") {
-        if (levelFilter === "Official Past Paper") {
-          return exam.level?.includes("Official") || exam.level?.includes("Practice");
+        if (levelFilter === "Past Paper") {
+          return (
+            exam.level?.includes("Past") ||
+            exam.level?.includes("Practice") ||
+            exam.level?.includes("Official")
+          );
         }
         return exam.level?.includes(levelFilter);
       }
@@ -47,6 +54,76 @@ export function ExamHallView({
     setEditingScoreId(null);
     setScoreInput("");
   };
+
+  if (!isPremium) {
+    return (
+      <div className="page-container">
+        <section className="revision-gate-card">
+          <div className="revision-gate-top">
+            <span className="premium-pill">
+              <Crown size={14} />
+              <span>{isMy ? "THINK EDUCATION PREMIUM စာမေးပွဲခန်းမ" : "THINK EDUCATION PREMIUM EXAM HALL"}</span>
+            </span>
+            <h1>
+              {isMy
+                ? "တက္ကသိုလ်ဝင်တန်း အစမ်းစာမေးပွဲ ခန်းမ (စာမေးပွဲ ၄၄ စုံ)"
+                : "Matriculation Exam Hall (44 Full 100-Mark Exams)"}
+            </h1>
+            <p className="gate-lead">
+              {isMy
+                ? "ဘာသာရပ် (၆) ခုလုံး၏ သင်ခန်းစာအခန်းများ၊ ဖော်မြူလာ၊ ခက်ဆစ်နှင့် လေ့ကျင့်ရေးစင်တာအားလုံးကို ကိုယ်တိုင် အခမဲ့ လေ့လာနိုင်ပါသည်။ အမှတ် ၁၀၀ ပြည့် အစမ်းစာမေးပွဲ (၄၄) စုံ ဖြေဆိုရန်နှင့် ရမှတ်မှတ်တမ်း ထိန်းသိမ်းရန် Premium ကို ဖွင့်လှစ်ပါ။"
+                : "All chapters, textbook units, formulas, ခက်ဆစ်, and practice centers across all 6 subjects are 100% free to learn by yourself. Upgrade to Think Education Premium to sit all 44 full 100-mark timed exams and track your Distinction (80+) readiness."}
+            </p>
+          </div>
+
+          <div className="gate-preview-grid">
+            <div className="gate-feature-card">
+              <div className="gate-icon"><FileCheck2 size={20} /></div>
+              <h3>{isMy ? "အမှတ် ၁၀၀ ပြည့် စာမေးပွဲ (၄၄) စုံ" : "44 Full 100-Mark Exam Papers"}</h3>
+              <p>
+                {isMy
+                  ? "ရူပဗေဒ၊ ဓာတုဗေဒ၊ သင်္ချာ၊ ဇီဝဗေဒ၊ အင်္ဂလိပ်စာနှင့် မြန်မာစာ ဘာသာရပ်တိုင်းအတွက် စာမေးပွဲ (၇–၈) စုံစီ အပြည့်အစုံ ပါဝင်ပါသည်။"
+                  : "7 to 8 complete exam papers for every subject — Physics, Chemistry, Mathematics, Biology, English, and Myanmar."}
+              </p>
+            </div>
+            <div className="gate-feature-card">
+              <div className="gate-icon"><Sparkles size={20} /></div>
+              <h3>{isMy ? "၂၀၂၅–၂၀၂၆ စာမေးပွဲပုံစံ ခန့်မှန်းမေးခွန်းများ" : "2025–2026 Exam-Format Predictions"}</h3>
+              <p>
+                {isMy
+                  ? "နောက်ဆုံးထွက် တက္ကသိုလ်ဝင်တန်း မေးခွန်းပုံစံ၊ အမှတ်ပေးစည်းမျဉ်းနှင့် ဂုဏ်ထူးအဆင့် မေးခွန်းများဖြင့် အချိန်ကိုက် လေ့ကျင့်ပါ။"
+                  : "Practice real matriculation exam structure, marking schemes, and Distinction-level questions with built-in timers."}
+              </p>
+            </div>
+            <div className="gate-feature-card">
+              <div className="gate-icon"><Award size={20} /></div>
+              <h3>{isMy ? "ရမှတ်နှင့် ဂုဏ်ထူး (၈၀+) တိုင်းတာမှု" : "Score & Distinction (80+) Analytics"}</h3>
+              <p>
+                {isMy
+                  ? "စာမေးပွဲတိုင်း၏ ရမှတ်ကို သိမ်းဆည်းပြီး ပျမ်းမျှရမှတ်၊ ဂုဏ်ထူးအရေအတွက်နှင့် မိဘပြရန် မှတ်တမ်းတွင် အလိုအလျောက် ပြသပေးပါသည်။"
+                  : "Record your score for every paper, track your subject averages and Distinctions, and auto-sync to your Progress Report Card."}
+              </p>
+            </div>
+          </div>
+
+          <div className="gate-cta-row">
+            <button
+              type="button"
+              className="btn-emerald-lg"
+              onClick={() =>
+                onOpenPremium(
+                  isMy ? "အစမ်းစာမေးပွဲ ခန်းမ (စာမေးပွဲ ၄၄ စုံ)" : "Matriculation Exam Hall (44 Full Exams)"
+                )
+              }
+            >
+              <Crown size={17} />
+              <span>{isMy ? "Think Education Premium ဖွင့်မည် / စမ်းသပ်မည်" : "Unlock or Try Think Education Premium"}</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="page-container">

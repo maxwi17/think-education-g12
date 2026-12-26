@@ -6,6 +6,7 @@ import {
   BookOpen,
   CheckCircle2,
   Circle,
+  Crown,
   FileCheck2,
   Layers,
   Search,
@@ -23,9 +24,12 @@ export function SubjectView({
   onOpenItem,
   onToggleComplete,
   onToggleBookmark,
+  onOpenPremium,
   lang,
   t,
 }) {
+  const isMy = lang === "my";
+  const isPremium = state.plan === "premium";
   const [activeSubTab, setActiveSubTab] = useState("chapter");
   const [query, setQuery] = useState("");
   const [myanmarGroup, setMyanmarGroup] = useState("All");
@@ -141,6 +145,7 @@ export function SubjectView({
             <span>
               {t.exams} ({subject.exams.length})
             </span>
+            {!isPremium && <span className="nav-pro-tag">PRO</span>}
           </button>
         </div>
 
@@ -161,6 +166,48 @@ export function SubjectView({
         <p className="section-sub" style={{ marginBottom: "18px" }}>
           {t.physicsCentersHint}
         </p>
+      )}
+
+      {/* Premium Exam Hall notice inside Subject Exams tab when Free */}
+      {activeSubTab === "exam" && !isPremium && (
+        <div
+          className="surface-card"
+          style={{
+            padding: "16px 20px",
+            marginBottom: "18px",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "12px",
+            borderColor: "var(--accent-primary)",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", flex: "1 1 260px" }}>
+            <span className="nav-pro-tag" style={{ fontSize: "11px", padding: "3px 8px" }}>
+              PREMIUM
+            </span>
+            <span style={{ fontSize: "14px", color: "var(--text-primary)", fontWeight: 500 }}>
+              {isMy
+                ? "သင်ခန်းစာနှင့် လေ့ကျင့်ရေးစင်တာအားလုံး အခမဲ့ဖြစ်ပါသည်။ အမှတ် ၁၀၀ ပြည့် အစမ်းစာမေးပွဲများ ဖြေဆိုရန် Premium ဖွင့်လှစ်ပါ။"
+                : "All chapters and practice centers are 100% free. Unlock Think Education Premium to sit full 100-mark exam papers."}
+            </span>
+          </div>
+          {onOpenPremium && (
+            <button
+              type="button"
+              className="btn-emerald"
+              onClick={() =>
+                onOpenPremium(
+                  isMy ? "အစမ်းစာမေးပွဲ ခန်းမ (စာမေးပွဲ ၄၄ စုံ)" : "Matriculation Exam Hall (44 Full Exams)"
+                )
+              }
+            >
+              <Crown size={14} />
+              <span>{isMy ? "Premium ဖွင့်မည် / စမ်းသပ်မည်" : "Unlock / Try Premium"}</span>
+            </button>
+          )}
+        </div>
       )}
 
       {/* Myanmar Lesson Group Filters */}
@@ -190,6 +237,7 @@ export function SubjectView({
             const isSaved = bookmarkedSet.has(item.id);
             const hasNote = Boolean(state.notes[item.id]?.text?.trim());
             const examScore = state.examScores[item.id];
+            const isLockedExam = item.kind === "exam" && !isPremium;
 
             return (
               <article
@@ -199,10 +247,11 @@ export function SubjectView({
                 <div className="item-card-header">
                   <div className="item-card-meta-row">
                     <span className="item-code">{item.code}</span>
+                    {isLockedExam && <span className="nav-pro-tag">PRO</span>}
                     {item.level && (
                       <span
                         className={`level-tag ${
-                          item.level.includes("Official")
+                          item.level.includes("Official") || item.level.includes("Past")
                             ? "official"
                             : item.level === "Distinction"
                             ? "distinction"
@@ -260,8 +309,8 @@ export function SubjectView({
                   </div>
 
                   <button className="open-inline-btn" onClick={() => onOpenItem(item)}>
-                    <span>{t.openLesson}</span>
-                    <ArrowUpRight size={14} />
+                    <span>{isLockedExam ? (isMy ? "Premium ဖွင့်မည်" : "Premium Exam") : t.openLesson}</span>
+                    {isLockedExam ? <Crown size={14} /> : <ArrowUpRight size={14} />}
                   </button>
                 </div>
               </article>

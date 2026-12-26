@@ -4,6 +4,7 @@ import {
   Crown,
   Download,
   FileBarChart2,
+  FileCheck2,
   Flag,
   KeyRound,
   RefreshCw,
@@ -44,8 +45,8 @@ export function PremiumModal({
       onSetPlan("premium");
       setMsg(
         isMy
-          ? "Premium အထူးအဆင့် ဖွင့်ပြီးပါပြီ! စနစ်တကျ ပြန်လည်လေ့ကျင့်နိုင်ပါပြီ။"
-          : "Think Education Premium unlocked! All Smart Revision & Mistake tools are now active."
+          ? "Premium အထူးအဆင့် ဖွင့်ပြီးပါပြီ! စာမေးပွဲခန်းမနှင့် စမတ်လေ့ကျင့်ရေး ကိရိယာများကို အသုံးပြုနိုင်ပါပြီ။"
+          : "Think Education Premium unlocked! Exam Hall (44 full exams) and all Smart Revision tools are now active."
       );
       setCode("");
     } else {
@@ -58,6 +59,11 @@ export function PremiumModal({
   };
 
   const features = [
+    {
+      icon: FileCheck2,
+      en: "Matriculation Exam Hall (All 44 Full 100-Mark Exams) — timed papers, 2025–2026 predictions, and Distinction (80+) score tracking.",
+      my: "တက္ကသိုလ်ဝင်တန်း အစမ်းစာမေးပွဲ ခန်းမ (စာမေးပွဲ ၄၄ စုံ) — အမှတ် ၁၀၀ ပြည့် စာမေးပွဲများ၊ ၂၀၂၅–၂၀၂၆ ခန့်မှန်းမေးခွန်းများနှင့် ရမှတ်မှတ်တမ်း။",
+    },
     {
       icon: Flag,
       en: "Flag Mistakes & Automatic Mistake Notebook — capture wrong answers and re-practice only weak spots.",
@@ -75,7 +81,7 @@ export function PremiumModal({
     },
     {
       icon: Download,
-      en: "1-Tap Full 6-Subject Offline Download — study all 162 lessons & 44 exams during power cuts.",
+      en: "1-Tap Full 6-Subject Offline Download — study all lessons & 44 exams during power cuts.",
       my: "ဘာသာရပ် (၆) ခုလုံး အော့ဖ်လိုင်း ဒေါင်းလုဒ် — မီးပျက်ချိန်၊ အင်တာနက်မရှိချိန် အပြည့်အစုံ ဖတ်ရှုနိုင်ခြင်း။",
     },
   ];
@@ -91,13 +97,13 @@ export function PremiumModal({
             </span>
             <h2>
               {isMy
-                ? "သင်ခန်းစာအားလုံး အခမဲ့ — စမတ်လေ့ကျင့်ရေးကိရိယာများ Premium"
-                : "All Knowledge Is Free — Upgrade for Smart Revision Tools"}
+                ? "သင်ခန်းစာအားလုံး အခမဲ့ — စာမေးပွဲခန်းမနှင့် စမတ်လေ့ကျင့်ရေး Premium"
+                : "Learn All Chapters Free — Upgrade for Exam Hall & Smart Tools"}
             </h2>
             <p>
               {isMy
-                ? "ဘာသာရပ် (၆) ခုလုံး၏ သင်ခန်းစာနှင့် စာမေးပွဲအားလုံးကို ကိုယ်တိုင် အခမဲ့ လေ့လာနိုင်ပါသည်။ Premium ဖြင့် အမှားမှတ်စု၊ ၁/၃/၇ ရက် ပြန်လည်လေ့ကျင့်စနစ်နှင့် အော့ဖ်လိုင်းဒေါင်းလုဒ်ကို ဖွင့်လှစ်ပါ။"
-                : "Every chapter, formula, vocabulary list, and all 44 mock exams stay 100% free to learn by yourself. Upgrade to unlock personal Mistake Tracking, Smart Revision, Report Cards, and Full Offline Download."}
+                ? "ဘာသာရပ် (၆) ခုလုံး၏ သင်ခန်းစာအခန်းများ၊ ဖော်မြူလာ၊ ခက်ဆစ်နှင့် လေ့ကျင့်ရေးစင်တာအားလုံးကို ကိုယ်တိုင် အခမဲ့ လေ့လာနိုင်ပါသည်။ Premium ဖြင့် အစမ်းစာမေးပွဲ (၄၄) စုံ၊ အမှားမှတ်စု၊ ၁/၃/၇ ရက် ပြန်လည်လေ့ကျင့်စနစ်နှင့် အော့ဖ်လိုင်းဒေါင်းလုဒ်ကို ဖွင့်လှစ်ပါ။"
+                : "Every chapter, textbook unit, formula, ခက်ဆစ်, and practice center stays 100% free to learn by yourself. Upgrade to unlock the 44-Exam Hall, Mistake Tracking, Smart Revision, Report Cards, and Full Offline Download."}
             </p>
           </div>
           <button className="icon-close-btn" onClick={onClose} aria-label="Close">
@@ -110,8 +116,8 @@ export function PremiumModal({
             <Sparkles size={15} />
             <span>
               {isMy
-                ? `“${reasonFeature}” သည် Premium အထူးအဆင့် ကိရိယာ ဖြစ်ပါသည်။`
-                : `"${reasonFeature}" is a Think Education Premium smart study tool.`}
+                ? `“${reasonFeature}” သည် Premium အထူးအဆင့် ဝန်ဆောင်မှု ဖြစ်ပါသည်။`
+                : `"${reasonFeature}" is part of Think Education Premium.`}
             </span>
           </div>
         )}
@@ -125,9 +131,9 @@ export function PremiumModal({
                 {isMy ? "ကိုယ်တိုင် အပြည့်အစုံ လေ့လာနိုင်သည်" : "Learn everything by yourself"}
               </div>
               <ul>
-                <li><Check size={14} /> {isMy ? "ဘာသာရပ် (၆) ခု သင်ခန်းစာအားလုံး" : "All 162 chapters, centers & guides"}</li>
-                <li><Check size={14} /> {isMy ? "အစမ်းစာမေးပွဲ (၄၄) စုံလုံး" : "All 44 full 100-mark exam papers"}</li>
-                <li><Check size={14} /> {isMy ? "နေ့စဉ် လေ့လာမှု Streak" : "Daily Study Streak & Search"}</li>
+                <li><Check size={14} /> {isMy ? "ဘာသာရပ် (၆) ခု သင်ခန်းစာအခန်းများ အားလုံး" : "All 6 subjects' chapters & textbook units"}</li>
+                <li><Check size={14} /> {isMy ? "ဖော်မြူလာ၊ ခက်ဆစ်နှင့် လေ့ကျင့်ရေးစင်တာအားလုံး" : "All formulas, definitions, ခက်ဆစ် & practice centers"}</li>
+                <li><Check size={14} /> {isMy ? "နေ့စဉ် လေ့လာမှု Streak၊ မှတ်စုနှင့် ရှာဖွေမှု" : "Daily Study Streak, Notes & Search"}</li>
               </ul>
             </div>
 

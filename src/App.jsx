@@ -126,10 +126,14 @@ export default function App() {
   }, []);
 
   const handleSetPlan = useCallback((plan) => {
+    const nextPlan = plan === "premium" ? "premium" : "free";
     setState((prev) => ({
       ...prev,
-      plan: plan === "premium" ? "premium" : "free",
+      plan: nextPlan,
     }));
+    if (nextPlan !== "premium") {
+      setActiveItem((curr) => (curr?.kind === "exam" ? null : curr));
+    }
   }, []);
 
   const handleToggleTheme = () => {
@@ -146,32 +150,43 @@ export default function App() {
     }));
   };
 
-  const handleOpenItem = useCallback((item) => {
-    setActiveItem(item);
-    if (item?.kind === "chapter" || item?.kind === "center" || item?.kind === "exam") {
-      setStreakState(recordStudyActivity(item.kind));
-    }
-    setState((prev) => {
-      const nextSched = { ...(prev.revisionSchedule || {}) };
-      if (!nextSched[item.id]) {
-        nextSched[item.id] = {
-          stage: 0,
-          nextReviewAt: computeNextReview(0),
-          lastStudiedAt: Date.now(),
-        };
-      } else {
-        nextSched[item.id] = {
-          ...nextSched[item.id],
-          lastStudiedAt: Date.now(),
-        };
+  const handleOpenItem = useCallback(
+    (item) => {
+      if (item?.kind === "exam" && state.plan !== "premium") {
+        handleOpenPremium(
+          lang === "my"
+            ? "အစမ်းစာမေးပွဲ ခန်းမ (စာမေးပွဲ ၄၄ စုံ)"
+            : "Matriculation Exam Hall (44 Full Exams)"
+        );
+        return;
       }
-      return {
-        ...prev,
-        recentIds: [item.id, ...prev.recentIds.filter((id) => id !== item.id)].slice(0, 12),
-        revisionSchedule: nextSched,
-      };
-    });
-  }, []);
+      setActiveItem(item);
+      if (item?.kind === "chapter" || item?.kind === "center" || item?.kind === "exam") {
+        setStreakState(recordStudyActivity(item.kind));
+      }
+      setState((prev) => {
+        const nextSched = { ...(prev.revisionSchedule || {}) };
+        if (!nextSched[item.id]) {
+          nextSched[item.id] = {
+            stage: 0,
+            nextReviewAt: computeNextReview(0),
+            lastStudiedAt: Date.now(),
+          };
+        } else {
+          nextSched[item.id] = {
+            ...nextSched[item.id],
+            lastStudiedAt: Date.now(),
+          };
+        }
+        return {
+          ...prev,
+          recentIds: [item.id, ...prev.recentIds.filter((id) => id !== item.id)].slice(0, 12),
+          revisionSchedule: nextSched,
+        };
+      });
+    },
+    [state.plan, lang, handleOpenPremium]
+  );
 
   const handleToggleComplete = useCallback((itemId) => {
     setState((prev) => {
@@ -422,6 +437,7 @@ export default function App() {
             onOpenItem={handleOpenItem}
             onToggleComplete={handleToggleComplete}
             onToggleBookmark={handleToggleBookmark}
+            onOpenPremium={handleOpenPremium}
             lang={lang}
             t={t}
           />
@@ -430,6 +446,8 @@ export default function App() {
         {activeTab === "exams" && (
           <ExamHallView
             state={state}
+            isPremium={isPremium}
+            onOpenPremium={handleOpenPremium}
             onOpenItem={handleOpenItem}
             onToggleComplete={handleToggleComplete}
             onToggleBookmark={handleToggleBookmark}
@@ -497,6 +515,7 @@ export default function App() {
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         onOpenItem={handleOpenItem}
+        isPremium={isPremium}
         lang={lang}
         t={t}
       />

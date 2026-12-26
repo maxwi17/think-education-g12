@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { ALL_ITEMS } from "../data/curriculum";
 
-export function SearchModal({ open, onClose, onOpenItem, lang, t }) {
+export function SearchModal({ open, onClose, onOpenItem, isPremium, lang, t }) {
   const [query, setQuery] = useState("");
   const inputRef = useRef(null);
 
@@ -86,6 +86,9 @@ export function SearchModal({ open, onClose, onOpenItem, lang, t }) {
                       {lang === "my" ? item.subjectNameMm : item.subjectNameEn}
                     </span>
                     <span className="item-code">· {item.code}</span>
+                    {!isPremium && item.kind === "exam" && (
+                      <span className="nav-pro-tag">PRO</span>
+                    )}
                   </div>
                   <div style={{ fontWeight: 600, fontSize: "14.5px", color: "var(--text-primary)" }}>
                     {item.title}

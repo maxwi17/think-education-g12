@@ -31,7 +31,7 @@ export function TopNav({
 }) {
   const navItems = [
     { id: "home", label: t.navHome, icon: LayoutGrid },
-    { id: "exams", label: t.navExams, icon: FileCheck2 },
+    { id: "exams", label: t.navExams, icon: FileCheck2, proTag: !isPremium },
     {
       id: "revision",
       label: t.navRevision,

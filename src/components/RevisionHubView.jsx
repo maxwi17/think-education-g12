@@ -186,8 +186,8 @@ export function RevisionHubView({
             </h1>
             <p className="gate-lead">
               {isMy
-                ? "သင်ခန်းစာနှင့် စာမေးပွဲ (၁၆၂) ခုလုံးကို ကိုယ်တိုင် အခမဲ့ လေ့လာနိုင်ပါသည်။ အမှားများကို အလိုအလျောက် စုစည်းခြင်း၊ ၁/၃/၇ ရက် ပြန်လည်လေ့ကျင့်ခြင်းနှင့် မိဘပြရန် မှတ်တမ်းအတွက် Premium ကို ဖွင့်လှစ်ပါ။"
-                : "All 162 chapters, centers, and 44 mock exams are 100% free to learn by yourself. Upgrade to Premium to unlock smart personal tools that track your mistakes and guide your revision."}
+                ? "ဘာသာရပ် (၆) ခုလုံး၏ သင်ခန်းစာအခန်းများ၊ ဖော်မြူလာ၊ ခက်ဆစ်နှင့် လေ့ကျင့်ရေးစင်တာအားလုံးကို ကိုယ်တိုင် အခမဲ့ လေ့လာနိုင်ပါသည်။ အစမ်းစာမေးပွဲ (၄၄) စုံ၊ အမှားမှတ်စု၊ ၁/၃/၇ ရက် ပြန်လည်လေ့ကျင့်စနစ်နှင့် မိဘပြရန် မှတ်တမ်းအတွက် Premium ကို ဖွင့်လှစ်ပါ။"
+                : "All chapters, textbook units, formulas, ခက်ဆစ်, and practice centers across all 6 subjects are 100% free to learn by yourself. Upgrade to Premium for the 44-Exam Hall, Mistake Notebook, Smart Revision, and Progress Report."}
             </p>
           </div>
 

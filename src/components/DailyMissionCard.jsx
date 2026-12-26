@@ -27,6 +27,7 @@ export function DailyMissionCard({
   onSelectSubject,
   onOpenItem,
   onNavigateTab,
+  isPremium = false,
   lang,
 }) {
   const isMm = lang === "my" || lang === "mm";
@@ -115,14 +116,18 @@ export function DailyMissionCard({
       id: "mission-exam",
       done: examDone,
       icon: FileCheck2,
-      title: isMm ? "စမ်းသပ်စာမေးပွဲ ၁ ခု ကြည့်ရန်" : "Try 1 Mock Exam",
+      title: isMm ? "စမ်းသပ်စာမေးပွဲ ၁ ခု ဖြေရန်" : "Try 1 Mock Exam",
       meta: examDone
         ? isMm
           ? `ဒီနေ့ ${examsOpened} ခု ကြည့်ပြီး`
           : `${examsOpened} viewed today`
-        : isMm
-          ? "စာမေးပွဲခန်းမ သွားရန်"
-          : "Open Exam Hall",
+        : !isPremium
+          ? isMm
+            ? "စာမေးပွဲခန်းမ · Premium"
+            : "Exam Hall · Premium"
+          : isMm
+            ? "စာမေးပွဲခန်းမ သွားရန်"
+            : "Open Exam Hall",
       onClick: () => onNavigateTab("exams"),
     },
   ];
