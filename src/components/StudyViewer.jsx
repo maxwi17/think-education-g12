@@ -5,7 +5,9 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Crown,
   ExternalLink,
+  Flag,
   StickyNote,
   X,
 } from "lucide-react";
@@ -21,11 +23,22 @@ export function StudyViewer({
   onSaveNote,
   onSaveScore,
   onLogMinute,
+  onAddMistake,
+  onToggleMistakeMastered,
+  onOpenPremium,
   lang,
   t,
 }) {
   const iframeRef = useRef(null);
   const [notesOpen, setNotesOpen] = useState(false);
+  const [flagOpen, setFlagOpen] = useState(false);
+  const [mistakeQ, setMistakeQ] = useState("");
+  const [mistakeReason, setMistakeReason] = useState("");
+  const [autoToast, setAutoToast] = useState("");
+
+  const isMy = lang === "my";
+  const isPremium = state.plan === "premium";
+
   const existingNote = state.notes[item.id]?.text || "";
   const [noteDraft, setNoteDraft] = useState(existingNote);
 
@@ -51,6 +64,31 @@ export function StudyViewer({
     }
   }, [state.theme, item.url]);
 
+  // Listen for auto-detected wrong answers inside quizzes when Premium is active
+  useEffect(() => {
+    const onMsg = (ev) => {
+      if (!ev?.data || ev.data.type !== "THINK_AUTO_MISTAKE") return;
+      const qText = (ev.data.questionText || "").trim();
+      if (!qText || !isPremium) return;
+      onAddMistake({
+        itemId: item.id,
+        subjectId: item.subjectId,
+        itemTitle: item.title,
+        questionText: qText,
+        reason: "",
+        source: "auto",
+      });
+      setAutoToast(
+        isMy
+          ? "အမှားမှတ်စုထဲ အလိုအလျောက် သိမ်းပြီးပါပြီ!"
+          : "Wrong answer auto-saved to your Mistake Notebook!"
+      );
+      setTimeout(() => setAutoToast(""), 3200);
+    };
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
+  }, [isPremium, item.id, item.subjectId, item.title, isMy, onAddMistake]);
+
   // Gently log 1 study minute every 60 seconds while reading
   useEffect(() => {
     const timer = setInterval(() => {
@@ -69,6 +107,7 @@ export function StudyViewer({
 
   const isDone = state.completedIds.includes(item.id);
   const isSaved = state.bookmarkedIds.includes(item.id);
+  const itemMistakes = (state.mistakes || []).filter((m) => m.itemId === item.id && !m.mastered);
 
   const handleNoteChange = (val) => {
     setNoteDraft(val);
@@ -81,6 +120,30 @@ export function StudyViewer({
     if (!Number.isNaN(num) && num >= 0 && num <= 100) {
       onSaveScore(item.id, Math.round(num));
     }
+  };
+
+  const handleFlagButtonClick = () => {
+    if (!isPremium) {
+      onOpenPremium(isMy ? "အမှားမှတ်စု (Flag Mistake)" : "Flag Mistakes & Mistake Notebook");
+      return;
+    }
+    setNotesOpen(false);
+    setFlagOpen((v) => !v);
+  };
+
+  const handleSaveFlaggedMistake = (e) => {
+    e.preventDefault();
+    const text = mistakeQ.trim() || `${item.code}: ${item.title}`;
+    onAddMistake({
+      itemId: item.id,
+      subjectId: item.subjectId,
+      itemTitle: item.title,
+      questionText: text,
+      reason: mistakeReason.trim(),
+      source: "manual",
+    });
+    setMistakeQ("");
+    setMistakeReason("");
   };
 
   const handleIframeLoad = () => {
@@ -135,9 +198,27 @@ export function StudyViewer({
           </button>
 
           <button
+            id="viewer-flag-btn"
+            className={`viewer-tool-btn viewer-flag-btn ${flagOpen ? "active" : ""} ${
+              itemMistakes.length > 0 ? "has-flags" : ""
+            }`}
+            onClick={handleFlagButtonClick}
+          >
+            <Flag size={15} />
+            <span>{isMy ? "အမှားမှတ်" : "Flag Mistake"}</span>
+            {!isPremium && <Crown size={12} />}
+            {isPremium && itemMistakes.length > 0 && (
+              <span className="flag-mini-count">{itemMistakes.length}</span>
+            )}
+          </button>
+
+          <button
             id="viewer-notes-btn"
             className={`viewer-tool-btn ${notesOpen ? "active" : ""}`}
-            onClick={() => setNotesOpen((v) => !v)}
+            onClick={() => {
+              setFlagOpen(false);
+              setNotesOpen((v) => !v);
+            }}
           >
             <StickyNote size={15} />
             <span>{t.notes}</span>
@@ -174,6 +255,13 @@ export function StudyViewer({
       </header>
 
       <div className="viewer-body">
+        {autoToast && (
+          <div className="viewer-auto-toast" role="status">
+            <Flag size={14} />
+            <span>{autoToast}</span>
+          </div>
+        )}
+
         <iframe
           ref={iframeRef}
           key={item.url}
@@ -182,6 +270,73 @@ export function StudyViewer({
           className="viewer-iframe"
           onLoad={handleIframeLoad}
         />
+
+        {flagOpen && isPremium && (
+          <aside className="notes-drawer flag-drawer" aria-label="Flag Mistake">
+            <div className="notes-drawer-header">
+              <strong>
+                <Flag size={15} style={{ verticalAlign: "-2px", marginRight: 6 }} />
+                {isMy ? "အမှားမှတ်စု ထည့်ရန်" : "Flag Mistake for Revision"}
+              </strong>
+              <button className="mini-icon-btn" onClick={() => setFlagOpen(false)} aria-label="Close">
+                <X size={16} />
+              </button>
+            </div>
+
+            <form className="flag-drawer-form" onSubmit={handleSaveFlaggedMistake}>
+              <textarea
+                rows={3}
+                className="flag-textarea"
+                value={mistakeQ}
+                onChange={(e) => setMistakeQ(e.target.value)}
+                placeholder={
+                  isMy
+                    ? "မှားသွားသော သို့မဟုတ် ခက်ခဲသော မေးခွန်းကို ရေးမှတ်ပါ..."
+                    : "Write the question or tricky point you want to revise..."
+                }
+              />
+              <input
+                type="text"
+                className="flag-input"
+                value={mistakeReason}
+                onChange={(e) => setMistakeReason(e.target.value)}
+                placeholder={
+                  isMy
+                    ? "အဖြေမှန် / မှတ်သားရန် (မထည့်လည်းရသည်)"
+                    : "Correct answer or tip to remember (optional)"
+                }
+              />
+              <button type="submit" className="btn-emerald" style={{ width: "100%" }}>
+                <Flag size={14} />
+                <span>{isMy ? "အမှားမှတ်စုထဲ သိမ်းမည်" : "Save to Mistake Notebook"}</span>
+              </button>
+            </form>
+
+            {itemMistakes.length > 0 && (
+              <div className="flag-drawer-list">
+                <div className="flag-drawer-sub">
+                  {isMy
+                    ? `ဤသင်ခန်းစာအတွက် မှတ်ထားသော အမှားများ (${itemMistakes.length})`
+                    : `Flagged in this lesson (${itemMistakes.length})`}
+                </div>
+                {itemMistakes.map((m) => (
+                  <div key={m.id} className="flag-mini-item">
+                    <div className="flag-mini-q">{m.questionText}</div>
+                    {m.reason && <div className="flag-mini-r">{m.reason}</div>}
+                    <button
+                      type="button"
+                      className="flag-mini-done"
+                      onClick={() => onToggleMistakeMastered(m.id)}
+                    >
+                      <CheckCircle2 size={12} />
+                      <span>{isMy ? "ကျွမ်းကျင်ပြီး" : "Mark Fixed"}</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </aside>
+        )}
 
         {notesOpen && (
           <aside className="notes-drawer" aria-label={t.notesTitle}>

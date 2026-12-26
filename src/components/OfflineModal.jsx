@@ -23,6 +23,8 @@ export function OfflineModal({
   isInstalled,
   canInstallPrompt,
   onTriggerInstall,
+  isPremium,
+  onOpenPremium,
   lang,
   t,
 }) {
@@ -261,11 +263,25 @@ export function OfflineModal({
                   <button
                     id="offline-save-all-btn"
                     className="primary-btn"
-                    disabled={!!downloadingId || !isOnline}
-                    onClick={() => cacheItems("all", ALL_ITEMS)}
+                    disabled={!!downloadingId || (!isOnline && isPremium)}
+                    onClick={() => {
+                      if (!isPremium && onOpenPremium) {
+                        onClose();
+                        onOpenPremium(
+                          lang === "my"
+                            ? "ဘာသာရပ် (၆) ခုလုံး အော့ဖ်လိုင်း ဒေါင်းလုဒ်"
+                            : "Full 6-Subject Offline Download"
+                        );
+                        return;
+                      }
+                      cacheItems("all", ALL_ITEMS);
+                    }}
                   >
                     <Download size={15} />
-                    <span>{t.saveAllBtn}</span>
+                    <span>
+                      {t.saveAllBtn}
+                      {!isPremium ? " (Premium)" : ""}
+                    </span>
                   </button>
 
                   {totalSaved > 0 && (

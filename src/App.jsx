@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { SUBJECTS_BY_ID } from "./data/curriculum";
 import { COPY } from "./data/i18n";
-import { loadStudioState, saveStudioState } from "./utils/storage";
+import { computeNextReview, loadStudioState, saveStudioState } from "./utils/storage";
 import { getStreakState, recordStudyActivity } from "./utils/streak";
 import { TopNav } from "./components/TopNav";
 import { HomeView } from "./components/HomeView";
 import { SubjectView } from "./components/SubjectView";
 import { ExamHallView } from "./components/ExamHallView";
+import { RevisionHubView } from "./components/RevisionHubView";
 import { SavedNotesView } from "./components/SavedNotesView";
 import { PlannerView } from "./components/PlannerView";
 import { StudyViewer } from "./components/StudyViewer";
 import { SearchModal } from "./components/SearchModal";
 import { OfflineModal } from "./components/OfflineModal";
+import { PremiumModal } from "./components/PremiumModal";
 
 export default function App() {
   const [state, setState] = useState(() => loadStudioState());
@@ -21,6 +23,8 @@ export default function App() {
   const [activeItem, setActiveItem] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [offlineOpen, setOfflineOpen] = useState(false);
+  const [premiumOpen, setPremiumOpen] = useState(false);
+  const [premiumReason, setPremiumReason] = useState("");
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator !== "undefined" ? navigator.onLine : true
   );
@@ -114,6 +118,19 @@ export default function App() {
 
   const lang = state.lang === "my" ? "my" : "en";
   const t = COPY[lang];
+  const isPremium = state.plan === "premium";
+
+  const handleOpenPremium = useCallback((reason = "") => {
+    setPremiumReason(reason);
+    setPremiumOpen(true);
+  }, []);
+
+  const handleSetPlan = useCallback((plan) => {
+    setState((prev) => ({
+      ...prev,
+      plan: plan === "premium" ? "premium" : "free",
+    }));
+  }, []);
 
   const handleToggleTheme = () => {
     setState((prev) => ({
@@ -134,20 +151,45 @@ export default function App() {
     if (item?.kind === "chapter" || item?.kind === "center" || item?.kind === "exam") {
       setStreakState(recordStudyActivity(item.kind));
     }
-    setState((prev) => ({
-      ...prev,
-      recentIds: [item.id, ...prev.recentIds.filter((id) => id !== item.id)].slice(0, 12),
-    }));
+    setState((prev) => {
+      const nextSched = { ...(prev.revisionSchedule || {}) };
+      if (!nextSched[item.id]) {
+        nextSched[item.id] = {
+          stage: 0,
+          nextReviewAt: computeNextReview(0),
+          lastStudiedAt: Date.now(),
+        };
+      } else {
+        nextSched[item.id] = {
+          ...nextSched[item.id],
+          lastStudiedAt: Date.now(),
+        };
+      }
+      return {
+        ...prev,
+        recentIds: [item.id, ...prev.recentIds.filter((id) => id !== item.id)].slice(0, 12),
+        revisionSchedule: nextSched,
+      };
+    });
   }, []);
 
   const handleToggleComplete = useCallback((itemId) => {
     setState((prev) => {
       const exists = prev.completedIds.includes(itemId);
+      const nextSched = { ...(prev.revisionSchedule || {}) };
+      if (!exists && !nextSched[itemId]) {
+        nextSched[itemId] = {
+          stage: 0,
+          nextReviewAt: computeNextReview(0),
+          lastStudiedAt: Date.now(),
+        };
+      }
       return {
         ...prev,
         completedIds: exists
           ? prev.completedIds.filter((id) => id !== itemId)
           : [...prev.completedIds, itemId],
+        revisionSchedule: nextSched,
       };
     });
   }, []);
@@ -187,6 +229,90 @@ export default function App() {
         ? prev.completedIds
         : [...prev.completedIds, examId],
     }));
+  }, []);
+
+  const handleAddMistake = useCallback((payload) => {
+    setState((prev) => {
+      const list = Array.isArray(prev.mistakes) ? prev.mistakes : [];
+      // Deduplicate identical auto-captured mistakes on the same item
+      const dup = list.find(
+        (m) =>
+          !m.mastered &&
+          m.itemId === (payload.itemId || null) &&
+          m.questionText.toLowerCase() === payload.questionText.toLowerCase()
+      );
+      if (dup) return prev;
+      const entry = {
+        id: `m-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        itemId: payload.itemId || null,
+        subjectId: payload.subjectId || "physics",
+        itemTitle: payload.itemTitle || "",
+        questionText: payload.questionText,
+        reason: payload.reason || "",
+        source: payload.source === "auto" ? "auto" : "manual",
+        mastered: false,
+        createdAt: Date.now(),
+      };
+      return {
+        ...prev,
+        mistakes: [entry, ...list].slice(0, 250),
+      };
+    });
+  }, []);
+
+  const handleToggleMistakeMastered = useCallback((mistakeId) => {
+    setState((prev) => ({
+      ...prev,
+      mistakes: (prev.mistakes || []).map((m) =>
+        m.id === mistakeId ? { ...m, mastered: !m.mastered } : m
+      ),
+    }));
+  }, []);
+
+  const handleDeleteMistake = useCallback((mistakeId) => {
+    setState((prev) => ({
+      ...prev,
+      mistakes: (prev.mistakes || []).filter((m) => m.id !== mistakeId),
+    }));
+  }, []);
+
+  const handleMarkRevised = useCallback((itemId) => {
+    setState((prev) => {
+      const curr = prev.revisionSchedule?.[itemId] || { stage: 0 };
+      const nextStage = Math.min((curr.stage || 0) + 1, 3);
+      return {
+        ...prev,
+        revisionSchedule: {
+          ...(prev.revisionSchedule || {}),
+          [itemId]: {
+            stage: nextStage,
+            nextReviewAt: computeNextReview(nextStage),
+            lastStudiedAt: Date.now(),
+          },
+        },
+      };
+    });
+  }, []);
+
+  const handleScheduleRevision = useCallback((itemId) => {
+    setState((prev) => {
+      if (prev.revisionSchedule?.[itemId]) return prev;
+      return {
+        ...prev,
+        revisionSchedule: {
+          ...(prev.revisionSchedule || {}),
+          [itemId]: {
+            stage: 0,
+            nextReviewAt: computeNextReview(0),
+            lastStudiedAt: Date.now(),
+          },
+        },
+      };
+    });
+  }, []);
+
+  const handleUpdateStudentName = useCallback((studentName) => {
+    setState((prev) => ({ ...prev, studentName }));
   }, []);
 
   const handleUpdateExamDate = useCallback((examDate) => {
@@ -248,6 +374,12 @@ export default function App() {
     state.bookmarkedIds.length +
     Object.values(state.notes).filter((n) => n?.text?.trim()).length;
 
+  const openMistakesCount = (state.mistakes || []).filter((m) => !m.mastered).length;
+  const dueRevisionsCount = Object.values(state.revisionSchedule || {}).filter(
+    (entry) => (entry?.nextReviewAt || 0) <= Date.now()
+  ).length;
+  const revisionAlertCount = openMistakesCount + dueRevisionsCount;
+
   return (
     <div className="app-shell">
       <TopNav
@@ -255,6 +387,9 @@ export default function App() {
         onSelectTab={handleSelectTab}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenOffline={() => setOfflineOpen(true)}
+        onOpenPremium={handleOpenPremium}
+        isPremium={isPremium}
+        revisionAlertCount={revisionAlertCount}
         isOnline={isOnline}
         canInstallPrompt={!!installPrompt}
         theme={state.theme}
@@ -304,6 +439,22 @@ export default function App() {
           />
         )}
 
+        {activeTab === "revision" && (
+          <RevisionHubView
+            state={state}
+            streakState={streakState}
+            onOpenItem={handleOpenItem}
+            onAddMistake={handleAddMistake}
+            onToggleMistakeMastered={handleToggleMistakeMastered}
+            onDeleteMistake={handleDeleteMistake}
+            onMarkRevised={handleMarkRevised}
+            onScheduleRevision={handleScheduleRevision}
+            onUpdateStudentName={handleUpdateStudentName}
+            onOpenPremium={handleOpenPremium}
+            lang={lang}
+          />
+        )}
+
         {activeTab === "saved" && (
           <SavedNotesView
             state={state}
@@ -330,7 +481,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="app-footer">
+      <footer className="app-footer no-print">
         <span className="footer-brand-badge">
           <img
             src="./brand/think-education-symbol.png"
@@ -357,8 +508,19 @@ export default function App() {
         isInstalled={isInstalled}
         canInstallPrompt={!!installPrompt}
         onTriggerInstall={handleTriggerInstall}
+        isPremium={isPremium}
+        onOpenPremium={handleOpenPremium}
         lang={lang}
         t={t}
+      />
+
+      <PremiumModal
+        open={premiumOpen}
+        onClose={() => setPremiumOpen(false)}
+        isPremium={isPremium}
+        onSetPlan={handleSetPlan}
+        lang={lang}
+        reasonFeature={premiumReason}
       />
 
       {activeItem && (
@@ -372,6 +534,9 @@ export default function App() {
           onSaveNote={handleSaveNote}
           onSaveScore={handleSaveScore}
           onLogMinute={handleLogMinute}
+          onAddMistake={handleAddMistake}
+          onToggleMistakeMastered={handleToggleMistakeMastered}
+          onOpenPremium={handleOpenPremium}
           lang={lang}
           t={t}
         />

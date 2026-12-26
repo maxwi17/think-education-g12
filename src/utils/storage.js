@@ -1,14 +1,21 @@
-const STORAGE_KEY = "g12_study_studio_v1";
+const STORAGE_KEY = "think_ed_g12_freemium_v1";
+const LEGACY_KEY = "g12_study_studio_v1";
+
+export const REVISION_INTERVALS_DAYS = [1, 3, 7, 14];
 
 const DEFAULT_STATE = {
   theme: "light",
   lang: "en",
+  plan: "free", // "free" | "premium"
+  studentName: "",
   examDate: "2027-03-11",
   completedIds: [],
   bookmarkedIds: [],
   recentIds: [],
   notes: {},
   examScores: {},
+  mistakes: [], // [{ id, itemId, subjectId, itemTitle, questionText, reason, source, mastered, createdAt }]
+  revisionSchedule: {}, // { [itemId]: { stage: 0..3, nextReviewAt: ms, lastStudiedAt: ms } }
   studyMinutes: 0,
   tasks: [
     { id: "t-1", text: "Review Physics Chapter 1 formulas", subjectId: "physics", done: false },
@@ -19,17 +26,24 @@ const DEFAULT_STATE = {
 
 export function loadStudioState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
     if (!raw) return { ...DEFAULT_STATE };
     const parsed = JSON.parse(raw);
     return {
       ...DEFAULT_STATE,
       ...parsed,
+      plan: parsed.plan === "premium" ? "premium" : "free",
+      studentName: typeof parsed.studentName === "string" ? parsed.studentName : "",
       completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],
       bookmarkedIds: Array.isArray(parsed.bookmarkedIds) ? parsed.bookmarkedIds : [],
       recentIds: Array.isArray(parsed.recentIds) ? parsed.recentIds : [],
       notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {},
       examScores: parsed.examScores && typeof parsed.examScores === "object" ? parsed.examScores : {},
+      mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : [],
+      revisionSchedule:
+        parsed.revisionSchedule && typeof parsed.revisionSchedule === "object"
+          ? parsed.revisionSchedule
+          : {},
       tasks: Array.isArray(parsed.tasks) ? parsed.tasks : DEFAULT_STATE.tasks,
       studyMinutes: typeof parsed.studyMinutes === "number" ? parsed.studyMinutes : 0,
     };
@@ -40,8 +54,17 @@ export function loadStudioState() {
 
 export function saveStudioState(state) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const serialized = JSON.stringify(state);
+    localStorage.setItem(STORAGE_KEY, serialized);
+    // Keep legacy key's theme synced so all 170 iframe HTML pages match Light/Dark mode immediately
+    localStorage.setItem(LEGACY_KEY, JSON.stringify({ theme: state.theme }));
   } catch {
     // Ignore storage quota errors gracefully
   }
+}
+
+export function computeNextReview(currentStage) {
+  const safeStage = Math.min(Math.max(0, currentStage), REVISION_INTERVALS_DAYS.length - 1);
+  const days = REVISION_INTERVALS_DAYS[safeStage];
+  return Date.now() + days * 24 * 60 * 60 * 1000;
 }

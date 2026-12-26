@@ -1,8 +1,10 @@
 import {
   BookMarked,
   CalendarClock,
+  Crown,
   Download,
   FileCheck2,
+  Flag,
   LayoutGrid,
   Moon,
   Search,
@@ -15,6 +17,9 @@ export function TopNav({
   onSelectTab,
   onOpenSearch,
   onOpenOffline,
+  onOpenPremium,
+  isPremium,
+  revisionAlertCount,
   isOnline,
   canInstallPrompt,
   theme,
@@ -27,6 +32,13 @@ export function TopNav({
   const navItems = [
     { id: "home", label: t.navHome, icon: LayoutGrid },
     { id: "exams", label: t.navExams, icon: FileCheck2 },
+    {
+      id: "revision",
+      label: t.navRevision,
+      icon: Flag,
+      badge: isPremium && revisionAlertCount > 0 ? revisionAlertCount : null,
+      proTag: !isPremium,
+    },
     { id: "saved", label: t.navSaved, icon: BookMarked, badge: savedCount > 0 ? savedCount : null },
     { id: "planner", label: t.navPlanner, icon: CalendarClock },
   ];
@@ -60,7 +72,7 @@ export function TopNav({
           </button>
 
           <nav className="nav-links" aria-label="Main navigation">
-            {navItems.map(({ id, label, icon: Icon, badge }) => (
+            {navItems.map(({ id, label, icon: Icon, badge, proTag }) => (
               <button
                 key={id}
                 id={`nav-${id}-btn`}
@@ -69,7 +81,10 @@ export function TopNav({
               >
                 <Icon size={15} strokeWidth={2} />
                 <span>{label}</span>
-                {badge !== null && <span className="nav-badge">{badge}</span>}
+                {badge !== null && badge !== undefined && (
+                  <span className="nav-badge">{badge}</span>
+                )}
+                {proTag && <span className="nav-pro-tag">PRO</span>}
               </button>
             ))}
           </nav>
@@ -84,6 +99,16 @@ export function TopNav({
               <Search size={15} />
               <span>{t.searchBtn}</span>
               <kbd className="kbd-hint">/</kbd>
+            </button>
+
+            <button
+              id="premium-plan-btn"
+              className={`plan-pill-btn ${isPremium ? "is-pro" : "is-free"}`}
+              onClick={() => onOpenPremium("")}
+              title={isPremium ? "Think Education Premium Active" : "Upgrade to Think Education Premium"}
+            >
+              <Crown size={14} />
+              <span>{isPremium ? "Premium" : lang === "my" ? "Premium ဖွင့်" : "Premium"}</span>
             </button>
 
             <button
