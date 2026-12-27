@@ -1,7 +1,34 @@
 import { useState } from "react";
-import { ArrowRight, Check, X } from "lucide-react";
+import { ArrowRight, Calendar, Check, Pencil, X } from "lucide-react";
 import { ITEMS_BY_ID, SUBJECTS, getSubjectItems } from "../data/curriculum";
 import { SubjectIcon } from "./SubjectIcon";
+
+const SHORT_SUBTITLES = {
+  physics: {
+    en: "Mechanics, Waves & Circuits",
+    my: "ရွေ့လျားမှု၊ လှိုင်းနှင့် လျှပ်စစ်",
+  },
+  chemistry: {
+    en: "Bonding, Equilibrium & Organic",
+    my: "ဓာတ်ပေါင်း၊ ညီမျှခြင်းနှင့် အော်ဂဲနစ်",
+  },
+  mathematics: {
+    en: "Calculus, Vectors & Matrices",
+    my: "ကဲကုလ၊ ဗက်တာနှင့် မက်ထရစ်",
+  },
+  biology: {
+    en: "Genetics, Plants & Physiology",
+    my: "မျိုးဗီဇ၊ အပင်နှင့် ဇီဝကမ္မဗေဒ",
+  },
+  english: {
+    en: "12 Units, Grammar & Writing",
+    my: "သင်ခန်းစာ ၁၂ ခု၊ သဒ္ဒါနှင့် အရေးအသား",
+  },
+  myanmar: {
+    en: "Prose, Poetry, Drama & Essays",
+    my: "စကားပြေ၊ ကဗျာ၊ ပြဇာတ်နှင့် စာစီစာကုံး",
+  },
+};
 
 function computeDaysLeft(dateStr) {
   if (!dateStr) return null;
@@ -10,6 +37,13 @@ function computeDaysLeft(dateStr) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   return Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+}
+
+function formatShortExamDate(dateStr) {
+  if (!dateStr) return "";
+  const d = new Date(`${dateStr}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
 export function HomeView({
@@ -46,23 +80,6 @@ export function HomeView({
       : suggestedItem.subjectNameEn
     : "";
 
-  const continueLabel = suggestedItem
-    ? lastItem
-      ? isMy
-        ? `ဆက်ဖတ်ရန် · ${continueSubjectName} ${suggestedItem.code}`
-        : `Continue ${continueSubjectName} ${suggestedItem.code}`
-      : isMy
-        ? `စတင်လေ့လာရန် · ${continueSubjectName} ${suggestedItem.code}`
-        : `Start ${continueSubjectName} ${suggestedItem.code}`
-    : "";
-
-  const countdownText =
-    daysLeft !== null && daysLeft >= 0
-      ? isMy
-        ? `စာမေးပွဲရန် ${daysLeft} ရက်`
-        : `${daysLeft} days to exam`
-      : t.examPassed;
-
   const streakText =
     currentStreak > 0
       ? isMy
@@ -70,30 +87,69 @@ export function HomeView({
         : `${currentStreak}-day streak`
       : isMy
         ? "ဒီနေ့ စတင်ပါ"
-        : "Start Day 1";
+        : "Day 1 ready";
 
   return (
     <div className="page-container quiet-home-container">
-      {/* Ultra-slim single-line study strip */}
-      <section className="desk-strip" aria-label="Study status">
-        {suggestedItem ? (
-          <button
-            id="continue-studying-btn"
-            className="desk-continue-btn"
-            onClick={() => onOpenItem(suggestedItem)}
-          >
-            <span>{continueLabel}</span>
+      {/* Top Quiet Focus Row: Continue Studying + Final Exam Countdown */}
+      <section className="desk-top-row" aria-label="Study status and final exam countdown">
+        {/* Left: Continue Studying */}
+        <button
+          id="continue-studying-btn"
+          className="desk-focus-card"
+          onClick={() => suggestedItem && onOpenItem(suggestedItem)}
+        >
+          <div className="desk-focus-left">
+            <span className="desk-focus-kicker">
+              {lastItem
+                ? isMy
+                  ? "ဆက်လက်လေ့လာရန်"
+                  : "CONTINUE STUDYING"
+                : isMy
+                  ? "စတင်လေ့လာရန်"
+                  : "START STUDYING"}
+            </span>
+            <div className="desk-focus-title">
+              {suggestedItem
+                ? `${continueSubjectName} · ${suggestedItem.code}`
+                : t.brandTitle}
+            </div>
+            {suggestedItem && (
+              <div className="desk-focus-sub">{suggestedItem.title}</div>
+            )}
+          </div>
+          <span className="desk-focus-cta">
+            <span>{lastItem ? (isMy ? "ဆက်ဖတ်မည်" : "Resume") : isMy ? "စတင်မည်" : "Open"}</span>
             <ArrowRight size={15} strokeWidth={2} />
-          </button>
-        ) : (
-          <span className="desk-continue-btn" style={{ cursor: "default" }}>
-            {t.brandTitle}
           </span>
-        )}
+        </button>
 
-        <div className="desk-status-right">
+        {/* Right: Clear Final Exam Countdown */}
+        <div className="desk-countdown-card">
+          <div className="desk-countdown-head">
+            <span className="desk-focus-kicker">
+              <Calendar size={12} />
+              <span>{isMy ? "နောက်ဆုံးစာမေးပွဲရန်" : "FINAL EXAM COUNTDOWN"}</span>
+            </span>
+            {!editingDate && (
+              <button
+                id="edit-exam-date-btn"
+                className="desk-edit-date-btn"
+                onClick={() => {
+                  setDraftDate(state.examDate);
+                  setEditingDate(true);
+                }}
+                title={t.editDate}
+                aria-label={t.editDate}
+              >
+                <Pencil size={12} />
+                <span>{isMy ? "ပြောင်းရန်" : "Edit"}</span>
+              </button>
+            )}
+          </div>
+
           {editingDate ? (
-            <form className="desk-date-form" onSubmit={handleSaveDate}>
+            <form className="desk-date-form" onSubmit={handleSaveDate} style={{ marginTop: "6px" }}>
               <input
                 id="exam-date-input"
                 type="date"
@@ -120,25 +176,31 @@ export function HomeView({
               </button>
             </form>
           ) : (
-            <button
-              id="edit-exam-date-btn"
-              className="desk-status-link"
-              onClick={() => {
-                setDraftDate(state.examDate);
-                setEditingDate(true);
-              }}
-              title={t.editDate}
-            >
-              {countdownText}
-            </button>
-          )}
+            <div className="desk-countdown-main">
+              {daysLeft !== null && daysLeft >= 0 ? (
+                <div className="desk-countdown-num-row">
+                  <strong className="desk-countdown-num">{daysLeft}</strong>
+                  <span className="desk-countdown-unit">
+                    {isMy ? "ရက်ကျန်" : "days left"}
+                  </span>
+                </div>
+              ) : (
+                <div className="desk-countdown-unit" style={{ fontWeight: 600 }}>
+                  {t.examPassed}
+                </div>
+              )}
 
-          <span className="desk-lime-dot" aria-hidden="true" />
-          <span className="desk-streak-text">{streakText}</span>
+              <div className="desk-countdown-meta">
+                <span>{formatShortExamDate(state.examDate)}</span>
+                <span className="desk-lime-dot" aria-hidden="true" />
+                <span>{streakText}</span>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Six Grade 12 Subjects — Immediate, Airy, Distraction-Free */}
+      {/* Six Grade 12 Subjects — Generous, Balanced, Fits Cleanly on One Page */}
       <section aria-label="Six Grade 12 subjects">
         <div className="quiet-subjects-grid">
           {SUBJECTS.map((subject) => {
@@ -147,12 +209,12 @@ export function HomeView({
             const totalDone = items.filter((i) => completedSet.has(i.id)).length;
             const pct = items.length > 0 ? Math.round((totalDone / items.length) * 100) : 0;
 
-            const shortTagline = (isMy ? subject.taglineMm : subject.taglineEn)
-              .split("·")[0]
-              .trim();
+            const shortSub =
+              SHORT_SUBTITLES[subject.id]?.[isMy ? "my" : "en"] ||
+              (isMy ? subject.taglineMm : subject.taglineEn);
             const progressCount = isMy
               ? `${chaptersDone}/${subject.chapters.length} ခန်း`
-              : `Ch. ${chaptersDone} of ${subject.chapters.length}`;
+              : `${chaptersDone} of ${subject.chapters.length} chapters`;
 
             return (
               <button
@@ -161,17 +223,18 @@ export function HomeView({
                 className="quiet-subject-card"
                 onClick={() => onSelectSubject(subject.id)}
               >
-                <div className="quiet-subject-icon">
-                  <SubjectIcon subjectId={subject.id} size={27} />
+                <div className="quiet-subject-top">
+                  <div className="quiet-subject-icon">
+                    <SubjectIcon subjectId={subject.id} size={28} />
+                  </div>
+                  <span className="quiet-subject-count">{progressCount}</span>
                 </div>
 
                 <div className="quiet-subject-body">
                   <h2 className="quiet-subject-title">
                     {isMy ? subject.nameMm : subject.nameEn}
                   </h2>
-                  <p className="quiet-subject-sub">
-                    {shortTagline} · {progressCount}
-                  </p>
+                  <p className="quiet-subject-sub">{shortSub}</p>
                 </div>
 
                 <div className="quiet-progress-row">
