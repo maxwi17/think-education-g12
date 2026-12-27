@@ -423,7 +423,6 @@ export default function App() {
             onSelectSubject={handleSelectSubject}
             onOpenItem={handleOpenItem}
             onUpdateExamDate={handleUpdateExamDate}
-            onNavigateTab={handleSelectTab}
             lang={lang}
             t={t}
           />

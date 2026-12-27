@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import {
   BookMarked,
   CalendarClock,
@@ -5,11 +6,15 @@ import {
   Download,
   FileCheck2,
   Flag,
+  Globe,
   LayoutGrid,
+  Lock,
+  Menu,
   Moon,
   Search,
   Sun,
   WifiOff,
+  X,
 } from "lucide-react";
 
 export function TopNav({
@@ -29,119 +34,205 @@ export function TopNav({
   savedCount,
   t,
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuWrapRef = useRef(null);
+  const isMy = lang === "my";
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onDocClick = (e) => {
+      if (menuWrapRef.current && !menuWrapRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onDocClick);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
   const navItems = [
-    { id: "home", label: t.navHome, icon: LayoutGrid },
-    { id: "exams", label: t.navExams, icon: FileCheck2, proTag: !isPremium },
+    { id: "home", label: isMy ? "ဘာသာရပ်များ" : "Subjects", icon: LayoutGrid },
+    { id: "exams", label: isMy ? "စာမေးပွဲ" : "Exams", icon: FileCheck2, locked: !isPremium },
     {
       id: "revision",
-      label: t.navRevision,
+      label: isMy ? "ပြန်နွှေးရန်" : "Revision",
       icon: Flag,
-      badge: isPremium && revisionAlertCount > 0 ? revisionAlertCount : null,
-      proTag: !isPremium,
+      locked: !isPremium,
+      hasDot: isPremium && revisionAlertCount > 0,
     },
-    { id: "saved", label: t.navSaved, icon: BookMarked, badge: savedCount > 0 ? savedCount : null },
-    { id: "planner", label: t.navPlanner, icon: CalendarClock },
+    { id: "planner", label: isMy ? "အစီအစဉ်" : "Planner", icon: CalendarClock },
   ];
 
   return (
     <>
-      <header className="top-nav">
-        <div className="brand-accent-bar" aria-hidden="true">
-          <span className="brand-accent-emerald" />
-          <span className="brand-accent-lime" />
-        </div>
-        <div className="top-nav-inner">
+      <header className="top-nav quiet-top-nav">
+        <div className="top-nav-inner quiet-nav-inner">
           <button
             id="brand-home-btn"
-            className="brand-btn"
+            className="quiet-brand-btn"
             onClick={() => onSelectTab("home")}
             aria-label="Go to Think Education home"
           >
-            <span className="brand-logo-wrap">
-              <img
-                src="./brand/think-education-logo.png"
-                alt="Think Education — သင့်ပညာရေး"
-                className="brand-logo-img"
-              />
-            </span>
-            <span className="brand-divider" aria-hidden="true" />
-            <div className="brand-meta">
-              <div className="brand-title">{t.brandTitle}</div>
-              <div className="brand-subtitle">{t.brandSub}</div>
-            </div>
+            <img
+              src="./brand/think-education-symbol.png"
+              alt=""
+              aria-hidden="true"
+              className="quiet-brand-symbol"
+            />
+            <span className="quiet-brand-name">{t.brandTitle}</span>
           </button>
 
-          <nav className="nav-links" aria-label="Main navigation">
-            {navItems.map(({ id, label, icon: Icon, badge, proTag }) => (
+          <nav className="quiet-nav-links" aria-label="Main navigation">
+            {navItems.map(({ id, label, locked, hasDot }) => (
               <button
                 key={id}
                 id={`nav-${id}-btn`}
-                className={`nav-link-btn ${activeTab === id ? "active" : ""}`}
+                className={`quiet-nav-link ${activeTab === id ? "active" : ""}`}
                 onClick={() => onSelectTab(id)}
               >
-                <Icon size={15} strokeWidth={2} />
                 <span>{label}</span>
-                {badge !== null && badge !== undefined && (
-                  <span className="nav-badge">{badge}</span>
-                )}
-                {proTag && <span className="nav-pro-tag">PRO</span>}
+                {locked && <Lock size={11} className="quiet-nav-lock" aria-hidden="true" />}
+                {hasDot && <span className="quiet-nav-dot" aria-hidden="true" />}
               </button>
             ))}
           </nav>
 
-          <div className="nav-actions">
+          <div className="quiet-nav-actions">
             <button
               id="global-search-btn"
-              className="search-trigger"
+              className="quiet-icon-btn"
               onClick={onOpenSearch}
               aria-label={t.searchBtn}
+              title={`${t.searchBtn} (/)`}
             >
-              <Search size={15} />
-              <span>{t.searchBtn}</span>
-              <kbd className="kbd-hint">/</kbd>
+              <Search size={18} strokeWidth={1.8} />
             </button>
 
-            <button
-              id="premium-plan-btn"
-              className={`plan-pill-btn ${isPremium ? "is-pro" : "is-free"}`}
-              onClick={() => onOpenPremium("")}
-              title={isPremium ? "Think Education Premium Active" : "Upgrade to Think Education Premium"}
-            >
-              <Crown size={14} />
-              <span>{isPremium ? "Premium" : lang === "my" ? "Premium ဖွင့်" : "Premium"}</span>
-            </button>
+            <div className="quiet-menu-wrap" ref={menuWrapRef}>
+              <button
+                id="header-menu-btn"
+                className={`quiet-icon-btn ${menuOpen ? "is-open" : ""}`}
+                onClick={() => setMenuOpen((v) => !v)}
+                aria-label={isMy ? "မီနူးဖွင့်ရန်" : "Open menu"}
+                aria-expanded={menuOpen}
+              >
+                {menuOpen ? <X size={18} strokeWidth={1.8} /> : <Menu size={18} strokeWidth={1.8} />}
+                {(!isOnline || canInstallPrompt) && !menuOpen && (
+                  <span className="quiet-menu-indicator" aria-hidden="true" />
+                )}
+              </button>
 
-            <button
-              id="offline-app-btn"
-              className={`icon-pill-btn ${!isOnline || canInstallPrompt ? "offline-highlight" : ""}`}
-              onClick={onOpenOffline}
-              aria-label={t.offlineBtnLabel}
-              title={t.offlineBtnLabel}
-            >
-              {isOnline ? <Download size={15} /> : <WifiOff size={15} />}
-              <span className="offline-btn-text">{t.offlineBtnShort}</span>
-            </button>
+              {menuOpen && (
+                <div className="quiet-menu-popover" role="menu">
+                  <button
+                    id="menu-premium-btn"
+                    role="menuitem"
+                    className={`quiet-menu-item quiet-menu-plan ${isPremium ? "is-pro" : ""}`}
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onOpenPremium("");
+                    }}
+                  >
+                    <span className="quiet-menu-item-left">
+                      <Crown size={15} />
+                      <span>
+                        {isPremium
+                          ? isMy
+                            ? "Think Education Premium"
+                            : "Think Education Premium"
+                          : isMy
+                            ? "Premium အထူးအဆင့် ဖွင့်ရန်"
+                            : "Unlock Premium"}
+                      </span>
+                    </span>
+                    <span className={`quiet-plan-tag ${isPremium ? "active" : ""}`}>
+                      {isPremium ? (isMy ? "ဖွင့်ပြီး" : "Active") : "PRO"}
+                    </span>
+                  </button>
 
-            <button
-              id="toggle-lang-btn"
-              className="icon-pill-btn"
-              onClick={onToggleLang}
-              title="Switch English / Myanmar interface"
-            >
-              {lang === "en" ? "မြန်မာ" : "EN"}
-            </button>
+                  <div className="quiet-menu-divider" />
 
-            <button
-              id="toggle-theme-btn"
-              className="icon-pill-btn"
-              onClick={onToggleTheme}
-              aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
-              title={theme === "light" ? "Dark mode" : "Light mode"}
-            >
-              {theme === "light" ? <Moon size={15} /> : <Sun size={15} />}
-            </button>
+                  <button
+                    id="nav-saved-btn"
+                    role="menuitem"
+                    className={`quiet-menu-item ${activeTab === "saved" ? "is-active" : ""}`}
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onSelectTab("saved");
+                    }}
+                  >
+                    <span className="quiet-menu-item-left">
+                      <BookMarked size={15} />
+                      <span>{t.navSaved}</span>
+                    </span>
+                    {savedCount > 0 && <span className="quiet-menu-meta">{savedCount}</span>}
+                  </button>
+
+                  <button
+                    id="offline-app-btn"
+                    role="menuitem"
+                    className="quiet-menu-item"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onOpenOffline();
+                    }}
+                  >
+                    <span className="quiet-menu-item-left">
+                      {isOnline ? <Download size={15} /> : <WifiOff size={15} />}
+                      <span>{isMy ? "အော့ဖ်လိုင်း ဖုန်းအက်ပ်" : "Offline Phone App"}</span>
+                    </span>
+                    <span className="quiet-menu-meta">
+                      {!isOnline ? (isMy ? "အော့ဖ်လိုင်း" : "Offline") : canInstallPrompt ? "Install" : ""}
+                    </span>
+                  </button>
+
+                  <div className="quiet-menu-divider" />
+
+                  <button
+                    id="toggle-lang-btn"
+                    role="menuitem"
+                    className="quiet-menu-item"
+                    onClick={onToggleLang}
+                  >
+                    <span className="quiet-menu-item-left">
+                      <Globe size={15} />
+                      <span>{isMy ? "ဘာသာစကား" : "Language"}</span>
+                    </span>
+                    <span className="quiet-menu-meta">{lang === "en" ? "မြန်မာ" : "English"}</span>
+                  </button>
+
+                  <button
+                    id="toggle-theme-btn"
+                    role="menuitem"
+                    className="quiet-menu-item"
+                    onClick={onToggleTheme}
+                  >
+                    <span className="quiet-menu-item-left">
+                      {theme === "light" ? <Moon size={15} /> : <Sun size={15} />}
+                      <span>{isMy ? "မြင်ကွင်းအရောင်" : "Appearance"}</span>
+                    </span>
+                    <span className="quiet-menu-meta">
+                      {theme === "light"
+                        ? isMy
+                          ? "အမှောင်"
+                          : "Dark"
+                        : isMy
+                          ? "အလင်း"
+                          : "Light"}
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
+
         {!isOnline && (
           <div className="offline-top-strip" role="status">
             <WifiOff size={14} />
@@ -157,7 +248,7 @@ export function TopNav({
             className={`mobile-nav-btn ${activeTab === id ? "active" : ""}`}
             onClick={() => onSelectTab(id)}
           >
-            <Icon size={18} strokeWidth={2} />
+            <Icon size={18} strokeWidth={1.8} />
             <span>{label}</span>
           </button>
         ))}

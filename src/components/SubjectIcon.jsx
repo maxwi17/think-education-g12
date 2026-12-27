@@ -11,5 +11,5 @@ const ICON_MAP = {
 
 export function SubjectIcon({ subjectId, size = 22 }) {
   const Icon = ICON_MAP[subjectId] || BookOpen;
-  return <Icon size={size} strokeWidth={1.9} />;
+  return <Icon size={size} strokeWidth={1.6} />;
 }

@@ -61,30 +61,21 @@ export function SubjectView({
   return (
     <div className="page-container">
       <div className="back-row">
-        <button id="back-to-subjects-btn" className="secondary-btn" onClick={onBack}>
+        <button id="back-to-subjects-btn" className="quiet-back-link" onClick={onBack}>
           <ArrowLeft size={15} />
           <span>{t.backToHome}</span>
         </button>
       </div>
 
       {/* Subject Banner */}
-      <section className="surface-card subject-banner">
+      <section className="surface-card subject-banner quiet-subject-banner">
         <div className="subject-banner-left">
-          <div
-            className="subject-emblem-lg"
-            style={{
-              background: `color-mix(in srgb, ${subject.colorVar} 14%, transparent)`,
-              color: subject.colorVar,
-            }}
-          >
+          <div className="quiet-subject-icon" style={{ marginBottom: 0 }}>
             <SubjectIcon subjectId={subject.id} size={28} />
           </div>
           <div>
-            <h1 className="section-heading" style={{ fontSize: "28px" }}>
-              {lang === "my" ? subject.nameMm : subject.nameEn}{" "}
-              <span style={{ color: "var(--text-muted)", fontSize: "20px", fontWeight: 400 }}>
-                · {lang === "my" ? subject.nameEn : subject.nameMm}
-              </span>
+            <h1 className="section-heading" style={{ fontSize: "24px" }}>
+              {lang === "my" ? subject.nameMm : subject.nameEn}
             </h1>
             <p className="section-sub">
               {lang === "my" ? subject.taglineMm : subject.taglineEn}
@@ -94,13 +85,13 @@ export function SubjectView({
 
         <div className="subject-banner-stats">
           <div className="progress-row-meta">
-            <strong>{pct}%</strong>
             <span>{t.completedOf(doneCount, allSubjectItems.length)}</span>
+            <strong>{pct}%</strong>
           </div>
-          <div className="progress-track">
+          <div className="quiet-progress-track">
             <div
-              className="progress-fill"
-              style={{ width: `${pct}%`, background: subject.colorVar }}
+              className="quiet-progress-fill"
+              style={{ width: `${pct}%` }}
             />
           </div>
         </div>

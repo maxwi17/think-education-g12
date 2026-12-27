@@ -1,15 +1,7 @@
 import { useState } from "react";
-import {
-  ArrowRight,
-  Bookmark,
-  Calendar,
-  Clock,
-  FileCheck2,
-  Play,
-} from "lucide-react";
-import { ALL_ITEMS, ITEMS_BY_ID, SUBJECTS, getSubjectItems } from "../data/curriculum";
+import { ArrowRight, Check, X } from "lucide-react";
+import { ITEMS_BY_ID, SUBJECTS, getSubjectItems } from "../data/curriculum";
 import { SubjectIcon } from "./SubjectIcon";
-import { DailyMissionCard } from "./DailyMissionCard";
 
 function computeDaysLeft(dateStr) {
   if (!dateStr) return null;
@@ -17,15 +9,7 @@ function computeDaysLeft(dateStr) {
   if (Number.isNaN(target.getTime())) return null;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const diff = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-  return diff;
-}
-
-function formatReadableDate(dateStr) {
-  if (!dateStr) return "";
-  const d = new Date(`${dateStr}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return dateStr;
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  return Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 }
 
 export function HomeView({
@@ -34,253 +18,170 @@ export function HomeView({
   onSelectSubject,
   onOpenItem,
   onUpdateExamDate,
-  onNavigateTab,
   lang,
   t,
 }) {
   const [editingDate, setEditingDate] = useState(false);
   const [draftDate, setDraftDate] = useState(state.examDate);
+  const isMy = lang === "my";
 
-  const totalItems = ALL_ITEMS.length;
   const completedSet = new Set(state.completedIds);
-  const completedCount = ALL_ITEMS.filter((item) => completedSet.has(item.id)).length;
-  const overallPct = totalItems > 0 ? Math.round((completedCount / totalItems) * 100) : 0;
-
   const daysLeft = computeDaysLeft(state.examDate);
+  const currentStreak = streakState?.currentStreak ?? 0;
+
   const lastItem = state.recentIds.length > 0 ? ITEMS_BY_ID[state.recentIds[0]] : null;
   const suggestedItem = lastItem || ITEMS_BY_ID["phy-ch1"];
 
-  const loggedExamCount = Object.keys(state.examScores).length;
-
-  const handleSaveDate = () => {
+  const handleSaveDate = (e) => {
+    e.preventDefault();
     if (draftDate) {
       onUpdateExamDate(draftDate);
     }
     setEditingDate(false);
   };
 
+  const continueSubjectName = suggestedItem
+    ? isMy
+      ? suggestedItem.subjectNameMm
+      : suggestedItem.subjectNameEn
+    : "";
+
+  const continueLabel = suggestedItem
+    ? lastItem
+      ? isMy
+        ? `ဆက်ဖတ်ရန် · ${continueSubjectName} ${suggestedItem.code}`
+        : `Continue ${continueSubjectName} ${suggestedItem.code}`
+      : isMy
+        ? `စတင်လေ့လာရန် · ${continueSubjectName} ${suggestedItem.code}`
+        : `Start ${continueSubjectName} ${suggestedItem.code}`
+    : "";
+
+  const countdownText =
+    daysLeft !== null && daysLeft >= 0
+      ? isMy
+        ? `စာမေးပွဲရန် ${daysLeft} ရက်`
+        : `${daysLeft} days to exam`
+      : t.examPassed;
+
+  const streakText =
+    currentStreak > 0
+      ? isMy
+        ? `${currentStreak} ရက်ဆက်တိုက်`
+        : `${currentStreak}-day streak`
+      : isMy
+        ? "ဒီနေ့ စတင်ပါ"
+        : "Start Day 1";
+
   return (
-    <div className="page-container">
-      {/* Hero Section */}
-      <section className="hero-grid" aria-label="Study overview">
-        <div className="surface-card hero-main">
-          <div>
-            <div className="hero-brand-row">
-              <span className="hero-slogan-pill">{t.brandSlogan}</span>
-              <p className="hero-kicker">{t.heroKicker}</p>
-            </div>
-            <h1 className="display-heading">{t.heroTitle}</h1>
-            <p className="hero-desc">{t.heroDesc}</p>
-          </div>
+    <div className="page-container quiet-home-container">
+      {/* Ultra-slim single-line study strip */}
+      <section className="desk-strip" aria-label="Study status">
+        {suggestedItem ? (
+          <button
+            id="continue-studying-btn"
+            className="desk-continue-btn"
+            onClick={() => onOpenItem(suggestedItem)}
+          >
+            <span>{continueLabel}</span>
+            <ArrowRight size={15} strokeWidth={2} />
+          </button>
+        ) : (
+          <span className="desk-continue-btn" style={{ cursor: "default" }}>
+            {t.brandTitle}
+          </span>
+        )}
 
-          <div className="hero-progress-block">
-            <div className="progress-row-meta">
-              <strong>{t.overallProgress}</strong>
-              <span>
-                {t.completedOf(completedCount, totalItems)} ({overallPct}%)
-              </span>
-            </div>
-            <div className="progress-track" role="progressbar" aria-valuenow={overallPct} aria-valuemin={0} aria-valuemax={100}>
-              <div className="progress-fill" style={{ width: `${overallPct}%` }} />
-            </div>
-          </div>
-        </div>
-
-        <div className="hero-side">
-          {/* Exam Countdown */}
-          <div className="surface-card countdown-card">
-            <div className="countdown-top">
-              <span className="countdown-label">
-                <Calendar size={14} />
-                {t.examCountdown}
-              </span>
-              {!editingDate && (
-                <button
-                  id="edit-exam-date-btn"
-                  className="text-link-btn"
-                  onClick={() => {
-                    setDraftDate(state.examDate);
-                    setEditingDate(true);
-                  }}
-                >
-                  {t.editDate}
-                </button>
-              )}
-            </div>
-
-            <div className="countdown-number-row">
-              {daysLeft !== null && daysLeft >= 0 ? (
-                <>
-                  <span className="countdown-days">{daysLeft}</span>
-                  <span className="countdown-unit">{t.daysLeft}</span>
-                </>
-              ) : (
-                <span className="countdown-unit">{t.examPassed}</span>
-              )}
-            </div>
-
-            {editingDate ? (
-              <div className="date-editor-row">
-                <input
-                  id="exam-date-input"
-                  type="date"
-                  className="date-input"
-                  value={draftDate}
-                  onChange={(e) => setDraftDate(e.target.value)}
-                />
-                <button id="save-exam-date-btn" className="primary-btn" onClick={handleSaveDate}>
-                  {t.save}
-                </button>
-              </div>
-            ) : (
-              <p className="countdown-date-text">
-                {t.targetExamLabel} {formatReadableDate(state.examDate)}
-              </p>
-            )}
-          </div>
-
-          {/* Continue Studying */}
-          {suggestedItem && (
-            <div className="surface-card continue-card">
-              <div>
-                <div className="continue-label">
-                  {lastItem ? t.continueStudying : t.startHere}
-                </div>
-                <h2 className="continue-title">{suggestedItem.title}</h2>
-                <p className="continue-meta">
-                  {lang === "my" ? suggestedItem.subjectNameMm : suggestedItem.subjectNameEn} · {suggestedItem.code}
-                </p>
-              </div>
+        <div className="desk-status-right">
+          {editingDate ? (
+            <form className="desk-date-form" onSubmit={handleSaveDate}>
+              <input
+                id="exam-date-input"
+                type="date"
+                className="desk-date-input"
+                value={draftDate}
+                onChange={(e) => setDraftDate(e.target.value)}
+                aria-label={t.targetExamLabel}
+              />
               <button
-                id="continue-studying-btn"
-                className="primary-btn"
-                onClick={() => onOpenItem(suggestedItem)}
+                id="save-exam-date-btn"
+                type="submit"
+                className="desk-date-action save"
+                aria-label={t.save}
               >
-                <Play size={15} fill="currentColor" />
-                <span>{lastItem ? t.resumeLesson : t.openLesson}</span>
+                <Check size={14} />
               </button>
-            </div>
+              <button
+                type="button"
+                className="desk-date-action"
+                onClick={() => setEditingDate(false)}
+                aria-label="Cancel"
+              >
+                <X size={14} />
+              </button>
+            </form>
+          ) : (
+            <button
+              id="edit-exam-date-btn"
+              className="desk-status-link"
+              onClick={() => {
+                setDraftDate(state.examDate);
+                setEditingDate(true);
+              }}
+              title={t.editDate}
+            >
+              {countdownText}
+            </button>
           )}
+
+          <span className="desk-lime-dot" aria-hidden="true" />
+          <span className="desk-streak-text">{streakText}</span>
         </div>
       </section>
 
-      {/* Quick Stats Strip */}
-      <section className="stats-strip" aria-label="Study summary">
-        <button className="surface-card stat-tile" onClick={() => onNavigateTab("saved")}>
-          <div>
-            <div className="stat-tile-value">{state.bookmarkedIds.length}</div>
-            <div className="stat-tile-label">{t.statBookmarks}</div>
-          </div>
-          <div className="stat-icon-box">
-            <Bookmark size={18} />
-          </div>
-        </button>
-
-        <button className="surface-card stat-tile" onClick={() => onNavigateTab("exams")}>
-          <div>
-            <div className="stat-tile-value">{loggedExamCount}</div>
-            <div className="stat-tile-label">{t.statExams}</div>
-          </div>
-          <div className="stat-icon-box">
-            <FileCheck2 size={18} />
-          </div>
-        </button>
-
-        <button className="surface-card stat-tile" onClick={() => onNavigateTab("planner")}>
-          <div>
-            <div className="stat-tile-value">{state.studyMinutes} min</div>
-            <div className="stat-tile-label">{t.statMinutes}</div>
-          </div>
-          <div className="stat-icon-box">
-            <Clock size={18} />
-          </div>
-        </button>
-      </section>
-
-      {/* Daily Study Streak & 15-Minute Mission */}
-      <DailyMissionCard
-        streakState={streakState}
-        recentIds={state.recentIds}
-        onSelectSubject={onSelectSubject}
-        onOpenItem={onOpenItem}
-        onNavigateTab={onNavigateTab}
-        isPremium={state.plan === "premium"}
-        lang={lang}
-      />
-
-      {/* Six Subjects */}
+      {/* Six Grade 12 Subjects — Immediate, Airy, Distraction-Free */}
       <section aria-label="Six Grade 12 subjects">
-        <div className="section-header">
-          <div>
-            <h2 className="section-heading">{t.subjectsHeading}</h2>
-            <p className="section-sub">{t.subjectsSub}</p>
-          </div>
-        </div>
-
-        <div className="subjects-grid">
+        <div className="quiet-subjects-grid">
           {SUBJECTS.map((subject) => {
             const items = getSubjectItems(subject.id);
-            const done = items.filter((i) => completedSet.has(i.id)).length;
-            const pct = items.length > 0 ? Math.round((done / items.length) * 100) : 0;
+            const chaptersDone = subject.chapters.filter((ch) => completedSet.has(ch.id)).length;
+            const totalDone = items.filter((i) => completedSet.has(i.id)).length;
+            const pct = items.length > 0 ? Math.round((totalDone / items.length) * 100) : 0;
+
+            const shortTagline = (isMy ? subject.taglineMm : subject.taglineEn)
+              .split("·")[0]
+              .trim();
+            const progressCount = isMy
+              ? `${chaptersDone}/${subject.chapters.length} ခန်း`
+              : `Ch. ${chaptersDone} of ${subject.chapters.length}`;
 
             return (
               <button
                 key={subject.id}
                 id={`subject-card-${subject.id}`}
-                className="surface-card subject-card"
+                className="quiet-subject-card"
                 onClick={() => onSelectSubject(subject.id)}
               >
-                <div className="subject-card-top">
-                  <div
-                    className="subject-emblem"
-                    style={{
-                      background: `color-mix(in srgb, ${subject.colorVar} 12%, transparent)`,
-                      color: subject.colorVar,
-                    }}
-                  >
-                    <SubjectIcon subjectId={subject.id} size={22} />
-                  </div>
-                  <span className="subject-percent">{pct}%</span>
+                <div className="quiet-subject-icon">
+                  <SubjectIcon subjectId={subject.id} size={27} />
                 </div>
 
-                <div>
-                  <h3 className="subject-card-title">
-                    {lang === "my" ? subject.nameMm : subject.nameEn}
-                  </h3>
-                  <p className="subject-card-mm">
-                    {lang === "my" ? subject.nameEn : subject.nameMm}
-                  </p>
-                  <p className="subject-card-summary">
-                    {lang === "my" ? subject.taglineMm : subject.taglineEn}
+                <div className="quiet-subject-body">
+                  <h2 className="quiet-subject-title">
+                    {isMy ? subject.nameMm : subject.nameEn}
+                  </h2>
+                  <p className="quiet-subject-sub">
+                    {shortTagline} · {progressCount}
                   </p>
                 </div>
 
-                <div className="subject-counts">
-                  <span className="count-chip">
-                    {subject.chapters.length}{" "}
-                    {lang === "my" ? subject.chaptersLabelMm : subject.chaptersLabelEn}
-                  </span>
-                  {subject.centers.length > 0 && (
-                    <span className="count-chip">
-                      {subject.centers.length} {t.centers}
-                    </span>
-                  )}
-                  <span className="count-chip">
-                    {subject.exams.length} {t.exams}
-                  </span>
-                </div>
-
-                <div className="subject-card-footer">
-                  <div className="progress-track">
+                <div className="quiet-progress-row">
+                  <div className="quiet-progress-track">
                     <div
-                      className="progress-fill"
-                      style={{ width: `${pct}%`, background: subject.colorVar }}
+                      className="quiet-progress-fill"
+                      style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <div className="subject-open-row">
-                    <span>{t.openSubject}</span>
-                    <ArrowRight size={15} />
-                  </div>
+                  <span className="quiet-progress-pct">{pct}%</span>
                 </div>
               </button>
             );
