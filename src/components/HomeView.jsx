@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { ArrowRight, Calendar, Check, Pencil, X } from "lucide-react";
+import { ArrowRight, Calendar } from "lucide-react";
 import { ALL_ITEMS, ITEMS_BY_ID, SUBJECTS, getSubjectItems } from "../data/curriculum";
 import { SubjectIcon } from "./SubjectIcon";
 
@@ -51,12 +50,9 @@ export function HomeView({
   streakState,
   onSelectSubject,
   onOpenItem,
-  onUpdateExamDate,
   lang,
   t,
 }) {
-  const [editingDate, setEditingDate] = useState(false);
-  const [draftDate, setDraftDate] = useState(state.examDate);
   const isMy = lang === "my";
 
   const completedSet = new Set(state.completedIds);
@@ -69,14 +65,6 @@ export function HomeView({
 
   const lastItem = state.recentIds.length > 0 ? ITEMS_BY_ID[state.recentIds[0]] : null;
   const suggestedItem = lastItem || ITEMS_BY_ID["phy-ch1"];
-
-  const handleSaveDate = (e) => {
-    e.preventDefault();
-    if (draftDate) {
-      onUpdateExamDate(draftDate);
-    }
-    setEditingDate(false);
-  };
 
   const continueSubjectName = suggestedItem
     ? isMy
@@ -118,56 +106,11 @@ export function HomeView({
         </div>
 
         <div className="desk-countdown-right">
-          {editingDate ? (
-            <form className="desk-date-form" onSubmit={handleSaveDate}>
-              <input
-                id="exam-date-input"
-                type="date"
-                className="desk-date-input"
-                value={draftDate}
-                onChange={(e) => setDraftDate(e.target.value)}
-                aria-label={t.targetExamLabel}
-              />
-              <button
-                id="save-exam-date-btn"
-                type="submit"
-                className="desk-date-action save"
-                aria-label={t.save}
-              >
-                <Check size={14} />
-              </button>
-              <button
-                type="button"
-                className="desk-date-action"
-                onClick={() => setEditingDate(false)}
-                aria-label="Cancel"
-              >
-                <X size={14} />
-              </button>
-            </form>
-          ) : (
-            <>
-              <div className="desk-countdown-meta">
-                <span>{formatShortExamDate(state.examDate)}</span>
-                <span className="desk-lime-dot" aria-hidden="true" />
-                <span>{streakText}</span>
-              </div>
-
-              <button
-                id="edit-exam-date-btn"
-                className="desk-edit-date-btn"
-                onClick={() => {
-                  setDraftDate(state.examDate);
-                  setEditingDate(true);
-                }}
-                title={t.editDate}
-                aria-label={t.editDate}
-              >
-                <Pencil size={12} />
-                <span>{isMy ? "ရက်ပြောင်းရန်" : "Edit date"}</span>
-              </button>
-            </>
-          )}
+          <div className="desk-countdown-meta">
+            <span>{formatShortExamDate(state.examDate)}</span>
+            <span className="desk-lime-dot" aria-hidden="true" />
+            <span>{streakText}</span>
+          </div>
         </div>
       </section>
 

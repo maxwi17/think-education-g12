@@ -32,6 +32,7 @@ export function loadStudioState() {
     return {
       ...DEFAULT_STATE,
       ...parsed,
+      examDate: DEFAULT_STATE.examDate,
       plan: parsed.plan === "premium" ? "premium" : "free",
       studentName: typeof parsed.studentName === "string" ? parsed.studentName : "",
       completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],

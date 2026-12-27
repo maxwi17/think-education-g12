@@ -330,10 +330,6 @@ export default function App() {
     setState((prev) => ({ ...prev, studentName }));
   }, []);
 
-  const handleUpdateExamDate = useCallback((examDate) => {
-    setState((prev) => ({ ...prev, examDate }));
-  }, []);
-
   const handleLogMinute = useCallback((minutes) => {
     setState((prev) => ({
       ...prev,
@@ -422,7 +418,6 @@ export default function App() {
             streakState={streakState}
             onSelectSubject={handleSelectSubject}
             onOpenItem={handleOpenItem}
-            onUpdateExamDate={handleUpdateExamDate}
             lang={lang}
             t={t}
           />
