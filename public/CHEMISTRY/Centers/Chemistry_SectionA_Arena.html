@@ -913,7 +913,13 @@
         mm: 'Mass spectrometry ရှိ M⁺ (molecular ion peak) သည် ဒြပ်ပေါင်း၏ relative molecular mass (Mr) ကို ဖော်ပြသည်။' },
       { id: 'TF90', ch: 8, sec: '8.2', q: 'The very broad carboxylic acid O–H absorption band at 2500–3300 cm⁻¹ is also a prominent feature in the IR spectrum of ethanamide (CH₃CONH₂).', ans: false,
         exp: 'Primary amides lack an O–H bond and instead display N–H stretching bands around 3300–3500 cm⁻¹, distinguishing them from carboxylic acids.',
-        mm: 'Amide များတွင် O–H စည်းနှောင်မှုမရှိ၍ 2500–3300 cm⁻¹ ကျယ်ပြန့်သော peak မပါဘဲ 3300–3500 cm⁻¹ တွင် N–H peak သာ တွေ့ရသည်။' }
+        mm: 'Amide များတွင် O–H စည်းနှောင်မှုမရှိ၍ 2500–3300 cm⁻¹ ကျယ်ပြန့်သော peak မပါဘဲ 3300–3500 cm⁻¹ တွင် N–H peak သာ တွေ့ရသည်။' },
+      { id: 'TF91', ch: 8, sec: '8.1', q: 'The catalytic dehydrogenation of primary alcohols gives ketones.', ans: false,
+        exp: 'Dehydrogenation of a primary alcohol produces an ALDEHYDE (+ H₂); ketones are produced from secondary alcohols.',
+        mm: '1° alcohol ကို dehydrogenation လုပ်လျှင် ketone မဟုတ်ဘဲ aldehyde သာ ရရှိသည်။' },
+      { id: 'TF92', ch: 8, sec: '8.2', q: 'A symmetric nitrogen molecule (N₂) is IR-inactive because its dipole moment does not change during vibration, whereas carbon monoxide (CO) is IR-active.', ans: true,
+        exp: 'Homonuclear diatomics like N₂ and O₂ have zero dipole moment throughout vibration (IR-inactive); polar CO undergoes a dipole change and absorbs IR radiation.',
+        mm: 'N₂ သည် dipole moment မပြောင်းလဲသောကြောင့် IR-inactive ဖြစ်ပြီး CO သည် IR-active ဖြစ်သည်။' }
     ];
 
     // ==================== 90 FILL-IN-THE-BLANK QUESTIONS ====================
@@ -1309,7 +1315,15 @@
       { id: 'FB90', ch: 8, sec: '8.3', q: 'The plastic recycling abbreviation HDPE stands for high-density __________.', display: 'polyethene',
         accept: ['polyethene', 'polyethylene', 'poly(ethene)', 'polythene'],
         exp: 'HDPE (high-density polyethene) has largely unbranched chains that pack tightly, giving rigidity and strength.',
-        mm: 'HDPE ၏ အရှည်အမည်မှာ high-density polyethene (သို့) high-density polyethylene ဖြစ်သည်။' }
+        mm: 'HDPE ၏ အရှည်အမည်မှာ high-density polyethene (သို့) high-density polyethylene ဖြစ်သည်။' },
+      { id: 'FB91', ch: 8, sec: '8.1', q: 'Warming a primary amine with chloroform (CHCl₃) and alcoholic KOH to produce a foul-smelling isocyanide is known as the __________ reaction.', display: 'carbylamine',
+        accept: ['carbylamine', 'carbylamine test', 'isocyanide'],
+        exp: 'The carbylamine reaction (R–NH₂ + CHCl₃ + 3KOH → R–NC + 3KCl + 3H₂O) is the specific identification test for primary amines.',
+        mm: 'Primary amine ကို CHCl₃ + alc. KOH ဖြင့် စမ်းသပ်သော ဓာတ်ပြုမှုကို carbylamine reaction ဟုခေါ်သည်။' },
+      { id: 'FB92', ch: 5, sec: '5.2', q: 'The chemical formula of slaked lime (a strong dibasic alkali giving 2 OH⁻ ions per formula unit) is __________.', display: 'Ca(OH)₂',
+        accept: ['ca(oh)2', 'ca(oh)₂', 'calcium hydroxide'],
+        exp: 'Slaked lime is calcium hydroxide, Ca(OH)₂. Because it yields two OH⁻ ions per mole, [OH⁻] = 2 × molarity.',
+        mm: 'Slaked lime ၏ ဓာတုဖော်မြူလာမှာ Ca(OH)₂ (calcium hydroxide) ဖြစ်ပြီး OH⁻ အိုင်ယွန် ၂ ဆ ထွက်သည်။' }
     ];
 
     // ==================== 90 MULTIPLE CHOICE QUESTIONS ====================
@@ -1705,10 +1719,18 @@
       { id: 'MC90', ch: 8, sec: '8.3', q: 'Which formula correctly represents the repeating unit of polypropene formed from propene (CH₂=CH–CH₃)?',
         opts: ['–[CH₂–CH₂]–', '–[CH₂–CH(CH₃)]–', '–[CH₂–CH(Cl)]–', '–[CF₂–CF₂]–'], ans: 1,
         exp: 'Opening the C=C double bond of CH₂=CH(CH₃) gives the two-carbon backbone repeat unit –[CH₂–CH(CH₃)]–.',
-        mm: 'Propene (CH₂=CH–CH₃) မှ addition polymerisation ဖြစ်သော polypropene ၏ repeating unit မှာ –[CH₂–CH(CH₃)]– ဖြစ်သည်။' }
+        mm: 'Propene (CH₂=CH–CH₃) မှ addition polymerisation ဖြစ်သော polypropene ၏ repeating unit မှာ –[CH₂–CH(CH₃)]– ဖြစ်သည်။' },
+      { id: 'MC91', ch: 8, sec: '8.2', q: 'An organic compound shows strong IR absorption bands near 1700 cm⁻¹ (C=O) and 1200 cm⁻¹ (C–O) with NO broad O–H band above 2500 cm⁻¹. Which compound is it most likely to be?',
+        opts: ['CH₃CH₂OH', 'CH₃COOH', 'CH₃COOCH₃', 'CH₃OCH₃'], ans: 2,
+        exp: 'Methyl ethanoate (CH₃COOCH₃, an ester) has both C=O (~1700–1750 cm⁻¹) and C–O (~1000–1300 cm⁻¹) bands and lacks an O–H bond.',
+        mm: 'Ester (CH₃COOCH₃) တွင် C=O (~1700 cm⁻¹) နှင့် C–O (~1200 cm⁻¹) နှစ်ခုလုံးပါပြီး O–H peak မပါဝင်ပါ။' },
+      { id: 'MC92', ch: 8, sec: '8.1', q: 'Boiling a primary amide such as ethanamide (CH₃CONH₂) with 20% aqueous NaOH evolves a gas that turns moist red litmus paper blue. What is this gas?',
+        opts: ['Carbon dioxide (CO₂)', 'Ammonia (NH₃)', 'Hydrogen (H₂)', 'Chlorine (Cl₂)'], ans: 1,
+        exp: 'Basic hydrolysis of a primary amide yields sodium carboxylate and alkaline ammonia gas: CH₃CONH₂ + NaOH → CH₃COONa + NH₃(g)↑.',
+        mm: 'Primary amide ကို 20% NaOH ဖြင့် ကျိုလျှင် အယ်လ်ကာလီသတ္တိရှိသော NH₃ ဓာတ်ငွေ့ထွက်၍ litmus အနီကို အပြာပြောင်းသည်။' }
     ];
 
-    // Combined practice list (270 items)
+    // Combined practice list (276 items)
     const ALL_QUESTIONS = [
       ...TF_BANK.map(q => ({ ...q, type: 'tf' })),
       ...FILL_BANK.map(q => ({ ...q, type: 'fill' })),

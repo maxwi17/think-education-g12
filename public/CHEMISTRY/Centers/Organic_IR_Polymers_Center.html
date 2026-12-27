@@ -637,14 +637,14 @@
       </div>
 
       <div class="card">
-        <h2>Searchable Organic Reactions Bank (12 Key Exam Equations)</h2>
+        <h2>Searchable Organic Reactions Bank (14 Key Exam Equations)</h2>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 14px">
-          <input type="text" id="rxnSearch" class="search-input" placeholder="Search reaction, reagent (e.g. transesterification, amide, LiAlH4)..." aria-label="Search organic reactions">
+          <input type="text" id="rxnSearch" class="search-input" placeholder="Search reaction, reagent (e.g. carbylamine, transesterification, amide, dehydrogenation)..." aria-label="Search organic reactions">
           <div class="pill-row" id="rxnCatFilters" style="margin:0">
             <button type="button" class="pill active" data-cat="ALL">All</button>
             <button type="button" class="pill" data-cat="Oxidation/Reduction">Oxidation &amp; Reduction</button>
             <button type="button" class="pill" data-cat="Esters">Esters &amp; Biodiesel</button>
-            <button type="button" class="pill" data-cat="Amides">Amides</button>
+            <button type="button" class="pill" data-cat="Amides">Amines &amp; Amides</button>
           </div>
         </div>
         <div id="rxnCardsHost" class="grid-2"></div>
@@ -702,9 +702,15 @@
                 <td>Alcohols, Ethers, Acids, Esters</td>
               </tr>
               <tr>
-                <td><strong>Warm <code class="chem">NaOH(aq)</code> + Moist Red Litmus</strong></td>
-                <td>Amides (<code class="chem">-CONH₂</code> / <code class="chem">-CONHR</code>)</td>
-                <td>Pungent <code class="chem">NH₃</code> or amine gas turns moist red litmus <strong>blue</strong></td>
+                <td><strong>Carbylamine Test (<code class="chem">CHCl₃</code> + alcoholic <code class="chem">KOH</code>, warm)</strong></td>
+                <td>Primary Amines (<code class="chem">R–NH₂</code>) only</td>
+                <td>Forms isocyanide (carbylamine, <code class="chem">R–NC</code>) with a very <strong>foul / unpleasant odour</strong></td>
+                <td>2° Amines, 3° Amines, Amides</td>
+              </tr>
+              <tr>
+                <td><strong>Boiling 20% <code class="chem">NaOH(aq)</code> + Moist Red Litmus</strong></td>
+                <td>Primary Amides (<code class="chem">-CONH₂</code>) &amp; <code class="chem">-CONHR</code></td>
+                <td>Evolves pungent <code class="chem">NH₃</code> (or amine) gas that turns moist red litmus paper <strong>blue</strong></td>
                 <td>Esters, Alcohols, Acids</td>
               </tr>
             </tbody>
@@ -774,8 +780,8 @@
             <p class="muted" style="margin:0">Triple bonds &gt; double bonds &gt; single bonds: <code class="chem">C≡C</code> (~2150) &gt; <code class="chem">C=O</code> (~1715) &gt; <code class="chem">C–O</code> (~1150 cm⁻¹).</p>
           </div>
           <div class="fg-card" style="border-top-color:#123c4a">
-            <h3>3. Stretching &amp; Bending</h3>
-            <p class="muted" style="margin:0">IR radiation causes molecular bond vibrations (stretching &amp; bending) only when the vibration changes the molecule’s dipole moment.</p>
+            <h3>3. IR-Active vs. IR-Inactive Molecules</h3>
+            <p class="muted" style="margin:0">A molecule is <strong>IR-active</strong> only if vibration changes its dipole moment: polar/heteronuclear molecules (<code class="chem">CO</code>, <code class="chem">HCl</code>, <code class="chem">H₂O</code>) are <strong>IR-active</strong>; symmetric homonuclear diatomics (<code class="chem">N₂</code>, <code class="chem">O₂</code>, <code class="chem">H₂</code>, <code class="chem">Cl₂</code>) have zero dipole change and are <strong>IR-inactive</strong>.</p>
           </div>
         </div>
       </div>
@@ -1027,10 +1033,18 @@
         eq: 'CH₃COOH + NH₃ → CH₃COONH₄  --(strong heat)-->  CH₃CONH₂ + H₂O',
         note: 'First forms ammonium ethanoate salt by acid-base neutralisation; heating dehydrates the salt into ethanamide.',
         mm: 'ပထမအဆင့်တွင် ammonium salt ရပြီး အပူပေးလျှင် ရေထွက်သွားကာ amide ဖြစ်ပေါ်သည်။' },
-      { title: 'Acidic & Basic Hydrolysis of Amides (incl. N-methyl ethanamide)', cat: 'Amides',
+      { title: 'Acidic & Basic Hydrolysis of Amides (incl. N-Methylethanamide)', cat: 'Amides',
         eq: 'Acidic: CH₃CONHCH₃ + H₂O + HCl --(heat)--> CH₃COOH + CH₃NH₃⁺Cl⁻\nBasic:  CH₃CONHCH₃ + NaOH(aq) --(heat)--> CH₃COONa + CH₃NH₂(g)↑',
-        note: 'For primary amide (CH₃CONH₂): acidic gives CH₃COOH + NH₄Cl; basic gives CH₃COONa + NH₃(g) (turns moist red litmus blue).',
-        mm: 'N-methyl ethanamide ကို HCl ဖြင့် hydrolysis လုပ်လျှင် CH₃COOH + CH₃NH₃Cl ရပြီး NaOH ဖြင့်လုပ်လျှင် CH₃COONa + CH₃NH₂ ဓာတ်ငွေ့ရသည်။' }
+        note: 'For primary amide (CH₃CONH₂): acidic gives CH₃COOH + NH₄Cl; boiling with 20% NaOH(aq) gives CH₃COONa + NH₃(g) (turns moist red litmus blue).',
+        mm: 'N-methylethanamide ကို HCl ဖြင့် hydrolysis လုပ်လျှင် CH₃COOH + CH₃NH₃Cl ရပြီး NaOH ဖြင့်လုပ်လျှင် CH₃COONa + CH₃NH₂ ဓာတ်ငွေ့ရသည်။' },
+      { title: 'Carbylamine Reaction (Primary Amine Identification Test)', cat: 'Amides',
+        eq: 'CH₃CH₂NH₂ + CHCl₃ + 3 KOH (alc.)  --(heat)-->  CH₃CH₂NC + 3 KCl + 3 H₂O',
+        note: 'Specific test for primary amines (R–NH₂): warming with chloroform and alcoholic KOH forms foul-smelling ethyl isocyanide (carbylamine). Secondary & tertiary amines do NOT react.',
+        mm: 'Primary amine ကို CHCl₃ နှင့် alcoholic KOH ဖြင့် အပူပေးလျှင် အနံ့ဆိုးသော isocyanide (carbylamine) ထွက်ပေါ်သည်။' },
+      { title: 'Catalytic Dehydrogenation of 1° & 2° Alcohols', cat: 'Oxidation/Reduction',
+        eq: '1° Alcohol: CH₃CH₂OH --(Cu, 300 °C)--> CH₃CHO (Aldehyde) + H₂\n2° Alcohol: CH₃CH(OH)CH₃ --(Cu, 300 °C)--> CH₃COCH₃ (Ketone) + H₂',
+        note: 'Exam trap: Dehydrogenation of a PRIMARY alcohol produces an ALDEHYDE (not a ketone); dehydrogenation of a SECONDARY alcohol produces a KETONE.',
+        mm: '1° alcohol ကို dehydrogenation လုပ်လျှင် aldehyde ရပြီး 2° alcohol ကို လုပ်လျှင် ketone ရသည်။' }
     ];
 
     let rxnCat = 'ALL';

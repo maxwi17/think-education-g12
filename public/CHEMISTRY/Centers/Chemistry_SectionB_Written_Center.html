@@ -1981,6 +1981,107 @@ Strong heating (dehydration):
       { pts: 1, text: 'Gives two uses (e.g., ropes, carpets, parachutes, fibres) tied to strength/H-bonding' }
     ],
     tip: 'Count the carbons in adipic acid carefully: 4 inside (CH₂)₄ PLUS 2 in the two –COOH groups = 6 carbons total!'
+  },
+  {
+    id: 'CH5-6',
+    ch: 5,
+    cat: 'Calculation',
+    marks: 5,
+    title: 'Lewis Acid–Base Definition & Slaked Lime, Ca(OH)₂, pH / pOH Calculation',
+    prompt: '(a) State how Lewis defines an acid and a base, giving one clear example of each.\n(b) Calculate the pOH and pH of a 0.02 mol dm⁻³ aqueous solution of slaked lime, Ca(OH)₂, at 25 °C (Kw = 1.0 × 10⁻¹⁴ mol² dm⁻⁶), assuming complete dissociation.',
+    hint: 'Slaked lime သည် Ca(OH)₂ ဖြစ်ပြီး ရေတွင် အပြည့်အဝပြိုကွဲသောအခါ OH⁻ အိုင်ယွန် ၂ ဆ ထွက်သည် ([OH⁻] = 2 × 0.02 = 0.04 mol dm⁻³)။ pOH ကို အရင်ရှာပြီး 14 မှနုတ်၍ pH တွက်ပါ။',
+    answerHtml: `
+      <h4>(a) Lewis Definition of Acid &amp; Base</h4>
+      <ul>
+        <li><strong>Lewis acid:</strong> A substance (atom, ion, or molecule) that can <strong>accept a pair of electrons</strong> (electron-pair acceptor), e.g., <code>BF₃</code>, <code>AlCl₃</code>, or <code>H⁺</code>.</li>
+        <li><strong>Lewis base:</strong> A substance that can <strong>donate a pair of electrons</strong> (electron-pair donor), e.g., <code>NH₃</code>, <code>H₂O</code>, or <code>OH⁻</code>.</li>
+      </ul>
+      <h4>(b) pOH and pH of 0.02 mol dm⁻³ Slaked Lime, Ca(OH)₂</h4>
+      <div class="chem-block">Ca(OH)₂(aq)  →  Ca²⁺(aq)  +  2 OH⁻(aq)
+[OH⁻] = 2 × 0.02 mol dm⁻³ = 0.04 mol dm⁻³
+
+pOH = −log₁₀[OH⁻] = −log₁₀(0.04) = −(−1.3979) ≈ 1.40
+pH + pOH = 14.00  (at 25 °C)
+pH = 14.00 − 1.40 = 12.60</div>
+      <p><strong>Final Answer:</strong> <code>pOH = 1.40</code> and <code>pH = 12.60</code>.</p>
+    `,
+    rubric: [
+      { pts: 1, text: 'Defines Lewis acid (electron-pair acceptor) and Lewis base (electron-pair donor) accurately' },
+      { pts: 1, text: 'Writes dissociation Ca(OH)₂ → Ca²⁺ + 2OH⁻ showing 1:2 stoichiometry' },
+      { pts: 1, text: 'Calculates [OH⁻] = 2 × 0.02 = 0.04 mol dm⁻³ (avoids the ×1 trap!)' },
+      { pts: 1, text: 'Computes pOH = −log₁₀(0.04) = 1.40' },
+      { pts: 1, text: 'Computes pH = 14 − 1.40 = 12.60' }
+    ],
+    tip: 'Exam trap alert: Always know common names — "slaked lime" is Ca(OH)₂ (dibasic strong alkali), so multiply its molarity by 2 to get [OH⁻]!'
+  },
+  {
+    id: 'CH8-6',
+    ch: 8,
+    cat: 'Reaction/IR',
+    marks: 5,
+    title: 'IR-Active vs. IR-Inactive Molecules (N₂ vs. CO) & Chemical Tests for 1° Amines / Amides',
+    prompt: '(a) State which of N₂ and CO is IR-active and which is IR-inactive, explaining why.\n(b) Give chemical tests to identify the functional groups of (i) primary amines and (ii) primary amides.\n(c) State the characteristic IR absorption ranges (in cm⁻¹) for the O–H bond of alcohols and carboxylic acids.',
+    hint: 'IR စုပ်ယူနိုင်ရန် vibration ဖြစ်စဉ် dipole moment ပြောင်းလဲရမည် (N₂ = IR-inactive, CO = IR-active)။ 1° amine အတွက် Carbylamine test (CHCl₃ + alc. KOH) နှင့် 1° amide အတွက် 20% NaOH ဖြင့် ကျို၍ NH₃ စစ်ဆေးနည်းကို ရေးပါ။',
+    answerHtml: `
+      <h4>(a) IR-Active vs. IR-Inactive Molecules</h4>
+      <ul>
+        <li><strong>CO is IR-active:</strong> Carbon monoxide is a polar heteronuclear molecule whose <strong>dipole moment changes</strong> as the C≡O bond stretches and compresses, so it absorbs IR radiation.</li>
+        <li><strong>N₂ is IR-inactive:</strong> Nitrogen is a symmetric homonuclear diatomic molecule with <strong>zero dipole moment</strong> that does not change during stretching vibration, so it cannot absorb IR radiation.</li>
+      </ul>
+      <h4>(b) Chemical Identification Tests</h4>
+      <ul>
+        <li><strong>(i) Primary Amines (R–NH₂) — Carbylamine Test:</strong> Warm the sample with chloroform (<code>CHCl₃</code>) and alcoholic <code>KOH</code>. Production of an unmistakable <strong>foul-smelling isocyanide (carbylamine, R–NC)</strong> confirms a primary amine.</li>
+        <li><strong>(ii) Primary Amides (R–CONH₂) — Alkaline Hydrolysis Test:</strong> Boil the sample with <strong>20% aqueous NaOH</strong>. Evolution of pungent <strong>ammonia gas (NH₃)</strong> that turns <strong>moist red litmus paper blue</strong> confirms a primary amide.</li>
+      </ul>
+      <h4>(c) Characteristic O–H IR Absorption Ranges</h4>
+      <ul>
+        <li><strong>Alcohols (–OH):</strong> Strong, broad band at <strong>3200 – 3600 cm⁻¹</strong>.</li>
+        <li><strong>Carboxylic acids (–OH):</strong> Very broad band at <strong>2500 – 3300 cm⁻¹</strong> (overlaps C–H stretch).</li>
+      </ul>
+    `,
+    rubric: [
+      { pts: 1, text: 'Identifies CO as IR-active (dipole moment changes during vibration)' },
+      { pts: 1, text: 'Identifies N₂ as IR-inactive (symmetric homonuclear molecule, no change in dipole moment)' },
+      { pts: 1, text: 'States Carbylamine test (CHCl₃ + alc. KOH, warm → foul-smelling carbylamine) for primary amines' },
+      { pts: 1, text: 'States boiling with 20% NaOH(aq) → NH₃ gas turns moist red litmus blue for primary amides' },
+      { pts: 1, text: 'Gives accurate O–H ranges: 3200–3600 cm⁻¹ (alcohol) and 2500–3300 cm⁻¹ (carboxylic acid)' }
+    ],
+    tip: 'Never confuse alcohol O–H (3200–3600 cm⁻¹) with carboxylic acid O–H (2500–3300 cm⁻¹, much wider and lower due to strong hydrogen-bonded dimers)!'
+  },
+  {
+    id: 'CH8-7',
+    ch: 8,
+    cat: 'Reaction/IR',
+    marks: 5,
+    title: 'Carbylamine Reaction, Alcohol Dehydrogenation & N-Methylethanamide Hydrolysis',
+    prompt: '(a) Write word and balanced chemical equations for the carbylamine reaction of ethanamine (CH₃CH₂NH₂).\n(b) Write balanced equations for the acidic and basic hydrolysis of N-methylethanamide (CH₃CONHCH₃).\n(c) State what organic product class is formed by catalytic dehydrogenation of (i) a primary alcohol and (ii) a secondary alcohol.',
+    hint: 'Carbylamine: CH₃CH₂NH₂ + CHCl₃ + 3KOH → CH₃CH₂NC + 3KCl + 3H₂O။ N-methylethanamide ကို HCl ဖြင့် ဖြိုခွဲလျှင် CH₃COOH + CH₃NH₃Cl ရပြီး NaOH ဖြင့် ဖြိုခွဲလျှင် CH₃COONa + CH₃NH₂ ရသည်။ 1° alcohol dehydrogenation သည် aldehyde (ketone မဟုတ်!) ပေးသည်။',
+    answerHtml: `
+      <h4>(a) Carbylamine Reaction (Primary Amine Test)</h4>
+      <div class="chem-block">Word:   Ethanamine + Chloroform + Potassium hydroxide  --(heat)-->  Ethyl isocyanide (Ethyl carbylamine) + Potassium chloride + Water
+Symbol: CH₃CH₂NH₂ + CHCl₃ + 3 KOH (alc.)  --(Δ)-->  CH₃CH₂NC + 3 KCl + 3 H₂O</div>
+      <h4>(b) Hydrolysis of N-Methylethanamide (CH₃CONHCH₃)</h4>
+      <div class="chem-block">Acidic hydrolysis (dil. HCl, heat):
+CH₃CONHCH₃  +  H₂O  +  HCl  --(Δ)-->  CH₃COOH  +  CH₃NH₃⁺Cl⁻
+                                       (ethanoic acid)  (methylammonium chloride)
+
+Basic hydrolysis (aqueous NaOH, heat):
+CH₃CONHCH₃  +  NaOH(aq)  --(Δ)-->  CH₃COONa  +  CH₃NH₂(g)↑
+                                    (sodium ethanoate)  (methanamine)</div>
+      <h4>(c) Catalytic Dehydrogenation of Alcohols (Cu, 300 °C)</h4>
+      <ul>
+        <li><strong>(i) Primary alcohol → Aldehyde + H₂</strong> (e.g., <code>CH₃CH₂OH → CH₃CHO + H₂</code>). <em>(Exam trap: primary alcohols do NOT give ketones!)</em></li>
+        <li><strong>(ii) Secondary alcohol → Ketone + H₂</strong> (e.g., <code>CH₃CH(OH)CH₃ → CH₃COCH₃ + H₂</code>).</li>
+      </ul>
+    `,
+    rubric: [
+      { pts: 1, text: 'Writes correct word equation for the carbylamine reaction' },
+      { pts: 1, text: 'Writes balanced symbol equation CH₃CH₂NH₂ + CHCl₃ + 3KOH → CH₃CH₂NC + 3KCl + 3H₂O' },
+      { pts: 1, text: 'Writes balanced acidic hydrolysis of N-methylethanamide giving CH₃COOH + CH₃NH₃⁺Cl⁻' },
+      { pts: 1, text: 'Writes balanced basic hydrolysis of N-methylethanamide giving CH₃COONa + CH₃NH₂' },
+      { pts: 1, text: 'Correctly states 1° alcohol dehydrogenation → aldehyde, 2° alcohol → ketone' }
+    ],
+    tip: 'Watch the stoichiometry of the carbylamine reaction: 3 moles of KOH balance the 3 Cl atoms in CHCl₃ to give 3 KCl + 3 H₂O!'
   }
 ];
 
