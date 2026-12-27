@@ -1,5 +1,5 @@
 // Think Education (သင့်ပညာရေး) — Offline Study Service Worker
-const CACHE_NAME = "think-ed-g12-v7";
+const CACHE_NAME = "think-ed-g12-v8";
 const CORE_SHELL = [
   "./",
   "./index.html",
@@ -9,8 +9,8 @@ const CORE_SHELL = [
   "./brand/think-education-symbol.png",
   "./brand/icon-192.png",
   "./brand/icon-512.png",
-  "./brand/think-theme.css",
-  "./brand/think-theme.js",
+  "./brand/think-theme.css?v=8",
+  "./brand/think-theme.js?v=8",
 ];
 
 const OFFLINE_FALLBACK_HTML = `<!doctype html>
