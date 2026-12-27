@@ -52,7 +52,7 @@
       var isBrokenRoot = raw === "/";
       var isLegacyHome =
         inFrame &&
-        (/^(\.\.\/)+index\.html$/i.test(raw) ||
+        (/^(\.\.\/)+(?:EXAM\/)?index\.html$/i.test(raw) ||
           raw === "./index.html" ||
           raw === "index.html" ||
           raw === "../" ||
@@ -75,6 +75,47 @@
     window.addEventListener("DOMContentLoaded", cleanLegacyHomeLinks);
   } else {
     cleanLegacyHomeLinks();
+  }
+
+  // Unified Navigation Bridge: route any remaining internal study link through the new
+  // Think Education app shell so students NEVER fall into old standalone pages and the
+  // top bar title, prev/next buttons, and Premium Exam Hall stay 100% in sync.
+  if (inFrame) {
+    document.addEventListener("click", function (ev) {
+      if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      var target = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+      if (!target || target.hasAttribute("download")) return;
+      var rawHref = (target.getAttribute("href") || "").trim();
+      if (!rawHref || rawHref.charAt(0) === "#" || /^(mailto:|tel:|javascript:)/i.test(rawHref)) {
+        return;
+      }
+      var resolved;
+      try {
+        resolved = new URL(rawHref, window.location.href);
+      } catch {
+        return;
+      }
+      if (resolved.origin !== window.location.origin) return;
+      // Allow opening raw image/PDF assets directly if linked
+      if (/\.(png|jpe?g|gif|webp|svg|pdf)$/i.test(resolved.pathname)) return;
+
+      var path = resolved.pathname;
+      var isLegacyHub =
+        /\/(PHYSICS|CHEMISTRY|MATHEMATICS|BIOLOGY|ENGLISH|MYANMAR)\/(?:EXAM\/)?index\.html$/i.test(
+          path
+        ) || path === "/";
+
+      ev.preventDefault();
+      try {
+        if (isLegacyHub) {
+          window.parent.postMessage({ type: "THINK_CLOSE_VIEWER" }, "*");
+        } else {
+          window.parent.postMessage({ type: "THINK_NAVIGATE", pathname: path }, "*");
+        }
+      } catch {
+        // ignore
+      }
+    });
   }
 
   // Smart Auto-Capture Bridge: when a student answers a quiz question wrong inside an iframe,

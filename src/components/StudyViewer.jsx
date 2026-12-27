@@ -64,10 +64,41 @@ export function StudyViewer({
     }
   }, [state.theme, item.url]);
 
-  // Listen for auto-detected wrong answers inside quizzes when Premium is active
+  // Listen for iframe messages: auto-detected mistakes + unified navigation inside the new app shell
   useEffect(() => {
     const onMsg = (ev) => {
-      if (!ev?.data || ev.data.type !== "THINK_AUTO_MISTAKE") return;
+      if (!ev?.data) return;
+
+      if (ev.data.type === "THINK_CLOSE_VIEWER") {
+        onClose();
+        return;
+      }
+
+      if (ev.data.type === "THINK_NAVIGATE" && typeof ev.data.pathname === "string") {
+        let normPath = ev.data.pathname;
+        try {
+          normPath = decodeURIComponent(normPath);
+        } catch {
+          // keep original
+        }
+        const lowerPath = normPath.toLowerCase();
+        const matched = ALL_ITEMS.find((candidate) => {
+          const cleanUrl = (candidate.url || "").replace(/^\.?\//, "").toLowerCase();
+          return cleanUrl && lowerPath.endsWith("/" + cleanUrl);
+        });
+        if (matched) {
+          if (matched.kind === "exam" && !isPremium) {
+            onOpenPremium(isMy ? "စာမေးပွဲခန်းမ (Exam Hall)" : "Matriculation Exam Hall");
+          } else {
+            onSelectItem(matched);
+          }
+        } else {
+          onClose();
+        }
+        return;
+      }
+
+      if (ev.data.type !== "THINK_AUTO_MISTAKE") return;
       const qText = (ev.data.questionText || "").trim();
       if (!qText || !isPremium) return;
       onAddMistake({
@@ -87,7 +118,7 @@ export function StudyViewer({
     };
     window.addEventListener("message", onMsg);
     return () => window.removeEventListener("message", onMsg);
-  }, [isPremium, item.id, item.subjectId, item.title, isMy, onAddMistake]);
+  }, [isPremium, item.id, item.subjectId, item.title, isMy, onAddMistake, onClose, onSelectItem, onOpenPremium]);
 
   // Gently log 1 study minute every 60 seconds while reading
   useEffect(() => {
