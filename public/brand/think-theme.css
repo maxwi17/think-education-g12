@@ -533,7 +533,7 @@ html[data-theme="dark"] .notice {
   color: #fef3c7 !important;
 }
 
-/* 8. Tables */
+/* 8. Tables, Tab Bars, Controls & Dark-Mode Contrast Safety */
 table {
   border-collapse: collapse;
 }
@@ -550,13 +550,153 @@ td {
   color: var(--te-ink);
 }
 
+html[data-theme="dark"] table {
+  background: #11211c !important;
+  color: #f1f8f3 !important;
+}
+
 html[data-theme="dark"] th {
   background: #172b24 !important;
   color: #c9f445 !important;
+  border-color: #234236 !important;
 }
 
-html[data-theme="dark"] tr:nth-child(even) td {
-  background: rgba(255, 255, 255, 0.02);
+html[data-theme="dark"] tbody tr {
+  background: #11211c !important;
+  color: #f1f8f3 !important;
+}
+
+html[data-theme="dark"] tbody tr:nth-child(even) {
+  background: #162a23 !important;
+}
+
+html[data-theme="dark"] tbody tr:hover {
+  background: #1c362d !important;
+}
+
+html[data-theme="dark"] tbody td {
+  color: #e6f4ed !important;
+  border-color: #213d33 !important;
+  background: transparent !important;
+}
+
+html[data-theme="dark"] tbody td strong,
+html[data-theme="dark"] tbody td b {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] tbody td.mm {
+  border-left: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #c8dfd4 !important;
+}
+
+/* Constants & Conversions badges, values, and tags in Dark Mode */
+html[data-theme="dark"] .const-sym {
+  background: #18362b !important;
+  color: #c9f445 !important;
+  border: 1px solid #2b5948 !important;
+}
+
+html[data-theme="dark"] .const-val {
+  color: #6ee7b7 !important;
+}
+
+html[data-theme="dark"] .cat-tag {
+  background: rgba(52, 211, 153, 0.16) !important;
+  color: #6ee7b7 !important;
+  border: 1px solid rgba(52, 211, 153, 0.35) !important;
+}
+
+html[data-theme="dark"] .cat-tag.conv {
+  background: rgba(251, 191, 36, 0.16) !important;
+  color: #fde68a !important;
+  border: 1px solid rgba(251, 191, 36, 0.35) !important;
+}
+
+/* Sticky tab bars, control cards, filter buttons & badges in Dark Mode */
+html[data-theme="dark"] .tabs-bar {
+  background: rgba(11, 21, 18, 0.94) !important;
+  border-bottom-color: #1f3930 !important;
+}
+
+html[data-theme="dark"] .controls-card,
+html[data-theme="dark"] .table-card,
+html[data-theme="dark"] .quiz-header-card,
+html[data-theme="dark"] .comp-card,
+html[data-theme="dark"] .empty-state {
+  background: #11211c !important;
+  border-color: #1f3930 !important;
+  color: #f1f8f3 !important;
+}
+
+html[data-theme="dark"] .chapter-chips {
+  border-top-color: #1f3930 !important;
+}
+
+html[data-theme="dark"] .btn:not(.primary):not(.btn-primary):not(.active-toggle):not(.btn-lime) {
+  background: #172b24 !important;
+  color: #f1f8f3 !important;
+  border-color: #2c4f43 !important;
+}
+
+html[data-theme="dark"] .btn.active-toggle {
+  background: #c9f445 !important;
+  color: #16251f !important;
+  border-color: #c9f445 !important;
+}
+
+html[data-theme="dark"] .q-text,
+html[data-theme="dark"] .f-title,
+html[data-theme="dark"] .d-title,
+html[data-theme="dark"] #quizScoreLive {
+  color: #f1f8f3 !important;
+}
+
+html[data-theme="dark"] .id-badge,
+html[data-theme="dark"] .ch-badge,
+html[data-theme="dark"] .type-badge,
+html[data-theme="dark"] .comp-ch-tag {
+  background: #18362b !important;
+  color: #c9f445 !important;
+  border: 1px solid #2b5948 !important;
+}
+
+html[data-theme="dark"] .star-btn {
+  background: #172b24 !important;
+  border-color: #2c4f43 !important;
+  color: #9bb5a8 !important;
+}
+
+html[data-theme="dark"] .star-btn.saved {
+  background: rgba(245, 158, 11, 0.2) !important;
+  border-color: #f59e0b !important;
+  color: #fcd34d !important;
+}
+
+html[data-theme="dark"] .opt-letter {
+  background: #213e33 !important;
+  color: #c9f445 !important;
+}
+
+html[data-theme="dark"] .recall-hidden .recall-overlay {
+  background: rgba(16, 36, 29, 0.88) !important;
+  border-color: #c9f445 !important;
+  color: #c9f445 !important;
+}
+
+html[data-theme="dark"] .d-body,
+html[data-theme="dark"] .d-note,
+html[data-theme="dark"] .comp-foot {
+  background: #142720 !important;
+  border-color: #234236 !important;
+  color: #e2f1ea !important;
+}
+
+html[data-theme="dark"] footer {
+  background: #0e1c17 !important;
+  border-top-color: #1f3930 !important;
 }
 
 /* 9. Form Inputs & Focus Rings */
