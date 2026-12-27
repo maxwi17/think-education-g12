@@ -38,10 +38,28 @@ function computeDaysLeft(dateStr) {
   return Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 }
 
-function formatShortExamDate(dateStr) {
+const MM_MONTHS = [
+  "ဇန်နဝါရီ",
+  "ဖေဖော်ဝါရီ",
+  "မတ်",
+  "ဧပြီ",
+  "မေ",
+  "ဇွန်",
+  "ဇူလိုင်",
+  "ဩဂုတ်",
+  "စက်တင်ဘာ",
+  "အောက်တိုဘာ",
+  "နိုဝင်ဘာ",
+  "ဒီဇင်ဘာ",
+];
+
+function formatShortExamDate(dateStr, isMy) {
   if (!dateStr) return "";
   const d = new Date(`${dateStr}T00:00:00`);
   if (Number.isNaN(d.getTime())) return dateStr;
+  if (isMy) {
+    return `${d.getDate()} ${MM_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  }
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
@@ -75,10 +93,10 @@ export function HomeView({
   const streakText =
     currentStreak > 0
       ? isMy
-        ? `${currentStreak} ရက်ဆက်တိုက်`
+        ? `${currentStreak} ရက်ဆက်တိုက် စာလေ့လာပြီး`
         : `${currentStreak}-day streak`
       : isMy
-        ? "ဒီနေ့ စတင်ပါ"
+        ? "ဒီနေ့ စတင်လေ့လာပါ"
         : "Day 1 ready";
 
   return (
@@ -107,7 +125,7 @@ export function HomeView({
 
         <div className="desk-countdown-right">
           <div className="desk-countdown-meta">
-            <span>{formatShortExamDate(state.examDate)}</span>
+            <span>{formatShortExamDate(state.examDate, isMy)}</span>
             <span className="desk-lime-dot" aria-hidden="true" />
             <span>{streakText}</span>
           </div>
