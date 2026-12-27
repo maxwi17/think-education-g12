@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, Calendar, Check, Pencil, X } from "lucide-react";
-import { ITEMS_BY_ID, SUBJECTS, getSubjectItems } from "../data/curriculum";
+import { ALL_ITEMS, ITEMS_BY_ID, SUBJECTS, getSubjectItems } from "../data/curriculum";
 import { SubjectIcon } from "./SubjectIcon";
 
 const SHORT_SUBTITLES = {
@@ -60,6 +60,10 @@ export function HomeView({
   const isMy = lang === "my";
 
   const completedSet = new Set(state.completedIds);
+  const totalItems = ALL_ITEMS.length;
+  const totalCompleted = ALL_ITEMS.filter((item) => completedSet.has(item.id)).length;
+  const overallPct = totalItems > 0 ? Math.round((totalCompleted / totalItems) * 100) : 0;
+
   const daysLeft = computeDaysLeft(state.examDate);
   const currentStreak = streakState?.currentStreak ?? 0;
 
@@ -91,65 +95,31 @@ export function HomeView({
 
   return (
     <div className="page-container quiet-home-container">
-      {/* Top Quiet Focus Row: Continue Studying + Final Exam Countdown */}
-      <section className="desk-top-row" aria-label="Study status and final exam countdown">
-        {/* Left: Continue Studying */}
-        <button
-          id="continue-studying-btn"
-          className="desk-focus-card"
-          onClick={() => suggestedItem && onOpenItem(suggestedItem)}
-        >
-          <div className="desk-focus-left">
-            <span className="desk-focus-kicker">
-              {lastItem
-                ? isMy
-                  ? "ဆက်လက်လေ့လာရန်"
-                  : "CONTINUE STUDYING"
-                : isMy
-                  ? "စတင်လေ့လာရန်"
-                  : "START STUDYING"}
-            </span>
-            <div className="desk-focus-title">
-              {suggestedItem
-                ? `${continueSubjectName} · ${suggestedItem.code}`
-                : t.brandTitle}
-            </div>
-            {suggestedItem && (
-              <div className="desk-focus-sub">{suggestedItem.title}</div>
-            )}
-          </div>
-          <span className="desk-focus-cta">
-            <span>{lastItem ? (isMy ? "ဆက်ဖတ်မည်" : "Resume") : isMy ? "စတင်မည်" : "Open"}</span>
-            <ArrowRight size={15} strokeWidth={2} />
+      {/* Top: Full-Width Green Final Exam Countdown Banner */}
+      <section className="desk-countdown-card desk-countdown-full" aria-label="Final exam countdown">
+        <div className="desk-countdown-left">
+          <span className="desk-focus-kicker">
+            <Calendar size={12} />
+            <span>{isMy ? "နောက်ဆုံးစာမေးပွဲရန်" : "FINAL EXAM COUNTDOWN"}</span>
           </span>
-        </button>
 
-        {/* Right: Clear Final Exam Countdown */}
-        <div className="desk-countdown-card">
-          <div className="desk-countdown-head">
-            <span className="desk-focus-kicker">
-              <Calendar size={12} />
-              <span>{isMy ? "နောက်ဆုံးစာမေးပွဲရန်" : "FINAL EXAM COUNTDOWN"}</span>
-            </span>
-            {!editingDate && (
-              <button
-                id="edit-exam-date-btn"
-                className="desk-edit-date-btn"
-                onClick={() => {
-                  setDraftDate(state.examDate);
-                  setEditingDate(true);
-                }}
-                title={t.editDate}
-                aria-label={t.editDate}
-              >
-                <Pencil size={12} />
-                <span>{isMy ? "ပြောင်းရန်" : "Edit"}</span>
-              </button>
-            )}
-          </div>
+          {daysLeft !== null && daysLeft >= 0 ? (
+            <div className="desk-countdown-num-row">
+              <strong className="desk-countdown-num">{daysLeft}</strong>
+              <span className="desk-countdown-unit">
+                {isMy ? "ရက်ကျန်" : "days left"}
+              </span>
+            </div>
+          ) : (
+            <div className="desk-countdown-unit" style={{ fontWeight: 700 }}>
+              {t.examPassed}
+            </div>
+          )}
+        </div>
 
+        <div className="desk-countdown-right">
           {editingDate ? (
-            <form className="desk-date-form" onSubmit={handleSaveDate} style={{ marginTop: "6px" }}>
+            <form className="desk-date-form" onSubmit={handleSaveDate}>
               <input
                 id="exam-date-input"
                 type="date"
@@ -176,31 +146,32 @@ export function HomeView({
               </button>
             </form>
           ) : (
-            <div className="desk-countdown-main">
-              {daysLeft !== null && daysLeft >= 0 ? (
-                <div className="desk-countdown-num-row">
-                  <strong className="desk-countdown-num">{daysLeft}</strong>
-                  <span className="desk-countdown-unit">
-                    {isMy ? "ရက်ကျန်" : "days left"}
-                  </span>
-                </div>
-              ) : (
-                <div className="desk-countdown-unit" style={{ fontWeight: 600 }}>
-                  {t.examPassed}
-                </div>
-              )}
-
+            <>
               <div className="desk-countdown-meta">
                 <span>{formatShortExamDate(state.examDate)}</span>
                 <span className="desk-lime-dot" aria-hidden="true" />
                 <span>{streakText}</span>
               </div>
-            </div>
+
+              <button
+                id="edit-exam-date-btn"
+                className="desk-edit-date-btn"
+                onClick={() => {
+                  setDraftDate(state.examDate);
+                  setEditingDate(true);
+                }}
+                title={t.editDate}
+                aria-label={t.editDate}
+              >
+                <Pencil size={12} />
+                <span>{isMy ? "ရက်ပြောင်းရန်" : "Edit date"}</span>
+              </button>
+            </>
           )}
         </div>
       </section>
 
-      {/* Six Grade 12 Subjects — Generous, Balanced, Fits Cleanly on One Page */}
+      {/* Center: Six Grade 12 Subjects */}
       <section aria-label="Six Grade 12 subjects">
         <div className="quiet-subjects-grid">
           {SUBJECTS.map((subject) => {
@@ -250,6 +221,52 @@ export function HomeView({
             );
           })}
         </div>
+      </section>
+
+      {/* Bottom: Continue Studying & Overall Progress Box */}
+      <section className="desk-bottom-progress" aria-label="Continue studying and overall progress">
+        <button
+          id="continue-studying-btn"
+          className="desk-focus-card desk-focus-bottom"
+          onClick={() => suggestedItem && onOpenItem(suggestedItem)}
+        >
+          <div className="desk-focus-left">
+            <span className="desk-focus-kicker">
+              {lastItem
+                ? isMy
+                  ? "ဆက်လက်လေ့လာရန်"
+                  : "CONTINUE STUDYING"
+                : isMy
+                  ? "စတင်လေ့လာရန်"
+                  : "START STUDYING"}
+            </span>
+            <div className="desk-focus-title">
+              {suggestedItem
+                ? `${continueSubjectName} · ${suggestedItem.code}`
+                : t.brandTitle}
+            </div>
+            {suggestedItem && (
+              <div className="desk-focus-sub">{suggestedItem.title}</div>
+            )}
+          </div>
+
+          <div className="desk-focus-right">
+            <div className="desk-overall-pill">
+              <div className="desk-overall-meta">
+                <span>{isMy ? "စုစုပေါင်း" : "Overall"}</span>
+                <strong>{overallPct}%</strong>
+              </div>
+              <div className="quiet-progress-track" style={{ width: "110px" }}>
+                <div className="quiet-progress-fill" style={{ width: `${overallPct}%` }} />
+              </div>
+            </div>
+
+            <span className="desk-focus-cta">
+              <span>{lastItem ? (isMy ? "ဆက်ဖတ်မည်" : "Resume") : isMy ? "စတင်မည်" : "Open"}</span>
+              <ArrowRight size={15} strokeWidth={2} />
+            </span>
+          </div>
+        </button>
       </section>
     </div>
   );
