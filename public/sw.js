@@ -1,5 +1,5 @@
 // Think Education (သင့်ပညာရေး) — Offline Study Service Worker
-const CACHE_NAME = "think-ed-g12-v4";
+const CACHE_NAME = "think-ed-g12-v5";
 const CORE_SHELL = [
   "./",
   "./index.html",

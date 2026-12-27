@@ -137,6 +137,16 @@ video {
   max-width: 100%;
 }
 
+/* Remove broken/redundant legacy "Main Page" & "Subject Home" links inside lessons */
+a[href="/"],
+html.in-think-frame #chem-home-link,
+html.in-think-frame a[href="../index.html"],
+html.in-think-frame a[href="../../index.html"],
+html.in-think-frame a[href="../../../index.html"],
+html.in-think-frame a[href="./index.html"] {
+  display: none !important;
+}
+
 button,
 input,
 select,

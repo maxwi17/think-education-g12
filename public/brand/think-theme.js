@@ -43,6 +43,40 @@
     }
   });
 
+  function cleanLegacyHomeLinks() {
+    if (!document.body) return;
+    var anchors = document.querySelectorAll("a[href]");
+    for (var i = 0; i < anchors.length; i++) {
+      var a = anchors[i];
+      var raw = (a.getAttribute("href") || "").trim();
+      var isBrokenRoot = raw === "/";
+      var isLegacyHome =
+        inFrame &&
+        (/^(\.\.\/)+index\.html$/i.test(raw) ||
+          raw === "./index.html" ||
+          raw === "index.html" ||
+          raw === "../" ||
+          raw === "../../");
+      if (!isBrokenRoot && !isLegacyHome) continue;
+
+      var parent = a.parentElement;
+      a.remove();
+
+      if (parent && parent !== document.body && parent.tagName !== "MAIN" && parent.tagName !== "HEADER") {
+        var remaining = (parent.textContent || "").replace(/[·|•\-\s]/g, "");
+        if (!remaining && !parent.querySelector("button, input, select, img, svg, a")) {
+          parent.style.display = "none";
+        }
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", cleanLegacyHomeLinks);
+  } else {
+    cleanLegacyHomeLinks();
+  }
+
   // Smart Auto-Capture Bridge: when a student answers a quiz question wrong inside an iframe,
   // notify the parent Think Education shell so Premium users can capture it into Mistake Notebook.
   if (inFrame && typeof MutationObserver !== "undefined") {
