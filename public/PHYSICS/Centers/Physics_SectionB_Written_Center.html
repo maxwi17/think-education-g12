@@ -1964,8 +1964,8 @@
               <span class="badge badge-tag">${escapeHtml(item.tag)}</span>
               ${isMastered ? `<span class="badge badge-done">✓ Full 5/5 Checked</span>` : `<span class="badge badge-tag">${qDone}/${item.rubric.length} pts</span>`}
             </div>
-            <h3 class="qa-title">${escapeHtml(item.title)}</h3>
-            <p class="qa-question">${escapeHtml(item.question)}</p>
+            <h3 class="qa-title">${window.ThinkMath ? window.ThinkMath.formatSubscripts(escapeHtml(item.title)) : escapeHtml(item.title)}</h3>
+            <p class="qa-question">${window.ThinkMath ? window.ThinkMath.formatSubscripts(escapeHtml(item.question)) : escapeHtml(item.question)}</p>
             <div class="qa-actions">
               <button type="button" class="btn ${isOpen ? 'btn-primary' : 'btn-lime'}" data-toggle="${item.id}">
                 ${isOpen ? 'Hide Model Answer & Rubric' : 'Reveal Model Answer & 5-Mark Checklist'}
@@ -1975,9 +1975,9 @@
             <div class="ans-drawer ${isOpen ? 'open' : ''}" id="drawer-${item.id}">
               <div class="model-box">
                 <h4>Think Education Model Written Answer</h4>
-                <p>${escapeHtml(item.answer)}</p>
-                <div style="margin-top:6px">
-                  ${item.formulas.map(f => `<span class="formula-pill">${escapeHtml(f)}</span>`).join('')}
+                <p>${window.ThinkMath ? window.ThinkMath.formatSubscripts(escapeHtml(item.answer)) : escapeHtml(item.answer)}</p>
+                <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+                  ${item.formulas.map(f => `<span class="formula-pill">${window.ThinkMath ? window.ThinkMath.formatInlineEquation(f) : escapeHtml(f)}</span>`).join('')}
                 </div>
               </div>
               <div class="rubric-box">
@@ -1990,7 +1990,7 @@
                       <li class="rubric-item ${checked ? 'checked' : ''}">
                         <label>
                           <input type="checkbox" data-rubric="${key}" ${checked ? 'checked' : ''}>
-                          <span>${escapeHtml(pt)}</span>
+                          <span>${window.ThinkMath ? window.ThinkMath.formatSubscripts(escapeHtml(pt)) : escapeHtml(pt)}</span>
                           <span class="mark-pt">1M</span>
                         </label>
                       </li>
@@ -1999,7 +1999,7 @@
                 </ul>
               </div>
               <div class="mm-tip mm" lang="my">
-                <strong>စာမေးပွဲအကြံပြုချက် (Myanmar Exam Tip):</strong> ${escapeHtml(item.tip)}
+                <strong>စာမေးပွဲအကြံပြုချက် (Myanmar Exam Tip):</strong> ${window.ThinkMath ? window.ThinkMath.formatSubscripts(escapeHtml(item.tip)) : escapeHtml(item.tip)}
               </div>
             </div>
           </article>
@@ -2161,8 +2161,8 @@
               <span class="badge badge-marks">5 Marks</span>
               <span class="badge badge-tag">Self-Score: ${qScore} / 5</span>
             </div>
-            <h3 class="qa-title">${escapeHtml(item.title)}</h3>
-            <p class="qa-question">${escapeHtml(item.question)}</p>
+            <h3 class="qa-title">${window.ThinkMath ? window.ThinkMath.formatSubscripts(escapeHtml(item.title)) : escapeHtml(item.title)}</h3>
+            <p class="qa-question">${window.ThinkMath ? window.ThinkMath.formatSubscripts(escapeHtml(item.question)) : escapeHtml(item.question)}</p>
             <textarea class="scratchpad" data-st-draft="${qi}" placeholder="Draft your bullet points, formulas, or key definitions here before checking the rubric..." aria-label="Draft answer for self-test question ${qi + 1}">${escapeHtml(selfDrafts[qi] || '')}</textarea>
             <div class="qa-actions">
               <button type="button" class="btn ${isRev ? 'btn-primary' : 'btn-lime'}" data-st-reveal="${qi}">
@@ -2172,9 +2172,9 @@
             <div class="ans-drawer ${isRev ? 'open' : ''}">
               <div class="model-box">
                 <h4>Model Answer</h4>
-                <p>${escapeHtml(item.answer)}</p>
-                <div style="margin-top:6px">
-                  ${item.formulas.map(f => `<span class="formula-pill">${escapeHtml(f)}</span>`).join('')}
+                <p>${window.ThinkMath ? window.ThinkMath.formatSubscripts(escapeHtml(item.answer)) : escapeHtml(item.answer)}</p>
+                <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+                  ${item.formulas.map(f => `<span class="formula-pill">${window.ThinkMath ? window.ThinkMath.formatInlineEquation(f) : escapeHtml(f)}</span>`).join('')}
                 </div>
               </div>
               <div class="rubric-box">
@@ -2187,7 +2187,7 @@
                       <li class="rubric-item ${checked ? 'checked' : ''}">
                         <label>
                           <input type="checkbox" data-st-mark="${key}" ${checked ? 'checked' : ''}>
-                          <span>${escapeHtml(pt)}</span>
+                          <span>${window.ThinkMath ? window.ThinkMath.formatSubscripts(escapeHtml(pt)) : escapeHtml(pt)}</span>
                           <span class="mark-pt">+1M</span>
                         </label>
                       </li>
@@ -2196,7 +2196,7 @@
                 </ul>
               </div>
               <div class="mm-tip mm" lang="my">
-                <strong>စာမေးပွဲအကြံပြုချက်:</strong> ${escapeHtml(item.tip)}
+                <strong>စာမေးပွဲအကြံပြုချက်:</strong> ${window.ThinkMath ? window.ThinkMath.formatSubscripts(escapeHtml(item.tip)) : escapeHtml(item.tip)}
               </div>
             </div>
           </article>

@@ -5895,6 +5895,11 @@
         .replace(/"/g, '&quot;');
     }
 
+    function fmtText(s) {
+      const esc = escapeHtml(s);
+      return window.ThinkMath ? window.ThinkMath.formatSubscripts(esc) : esc;
+    }
+
     function normalizeAnswer(str) {
       return String(str || '')
         .toLowerCase()
@@ -5997,12 +6002,12 @@
               ${q.sec ? `<span class="tag tag-sec">Sec ${escapeHtml(q.sec)}</span>` : ''}
               ${answered ? `<span class="tag tag-res ${ok ? 'tag-ok' : 'tag-err'}">${ok ? '✓ Correct' : `✗ Answer: ${q.ans ? 'TRUE' : 'FALSE'}`}</span>` : ''}
             </div>
-            <p class="q-text">${idx + 1}. ${escapeHtml(q.q)}</p>
+            <p class="q-text">${idx + 1}. ${fmtText(q.q)}</p>
             <div class="tf-row">
               <button type="button" class="choice-btn ${answered ? (q.ans === true ? 'is-correct' : (chosen === true ? 'is-wrong' : '')) : ''}" data-tf="true">TRUE</button>
               <button type="button" class="choice-btn ${answered ? (q.ans === false ? 'is-correct' : (chosen === false ? 'is-wrong' : '')) : ''}" data-tf="false">FALSE</button>
             </div>
-            ${answered ? `<div class="exp-box"><strong>Explanation:</strong> ${escapeHtml(q.exp)}<div class="mm"><strong>မြန်မာအကြံပြုချက်:</strong> ${escapeHtml(q.mm)}</div></div>` : ''}
+            ${answered ? `<div class="exp-box"><strong>Explanation:</strong> ${fmtText(q.exp)}<div class="mm"><strong>မြန်မာအကြံပြုချက်:</strong> ${fmtText(q.mm)}</div></div>` : ''}
           </article>
         `;
       }).join('');
@@ -6037,15 +6042,15 @@
               <span class="tag tag-id">${q.id}</span>
               <span class="tag tag-ch">Ch ${q.ch} · ${escapeHtml(CHAPTER_NAMES[q.ch])}</span>
               ${q.sec ? `<span class="tag tag-sec">Sec ${escapeHtml(q.sec)}</span>` : ''}
-              ${checked ? `<span class="tag tag-res ${ok ? 'tag-ok' : 'tag-err'}">${ok ? '✓ Correct' : `✗ Expected: ${escapeHtml(q.display)}`}</span>` : ''}
+              ${checked ? `<span class="tag tag-res ${ok ? 'tag-ok' : 'tag-err'}">${ok ? '✓ Correct' : `✗ Expected: ${fmtText(q.display)}`}</span>` : ''}
             </div>
-            <p class="q-text">${idx + 1}. ${escapeHtml(q.q)}</p>
+            <p class="q-text">${idx + 1}. ${fmtText(q.q)}</p>
             <div class="fill-row">
               <input type="text" class="fill-input" value="${escapeHtml(val)}" placeholder="Type your answer..." aria-label="Answer for ${q.id}">
               <button type="button" class="btn btn-primary" data-act="check">Check</button>
               <button type="button" class="btn btn-ghost" data-act="reveal">Show Answer</button>
             </div>
-            ${checked ? `<div class="exp-box"><strong>Answer:</strong> <code>${escapeHtml(q.display)}</code> — ${escapeHtml(q.exp)}<div class="mm"><strong>မြန်မာအကြံပြုချက်:</strong> ${escapeHtml(q.mm)}</div></div>` : ''}
+            ${checked ? `<div class="exp-box"><strong>Answer:</strong> <code>${fmtText(q.display)}</code> — ${fmtText(q.exp)}<div class="mm"><strong>မြန်မာအကြံပြုချက်:</strong> ${fmtText(q.mm)}</div></div>` : ''}
           </article>
         `;
       }).join('');
@@ -6091,7 +6096,7 @@
               ${q.sec ? `<span class="tag tag-sec">Sec ${escapeHtml(q.sec)}</span>` : ''}
               ${answered ? `<span class="tag tag-res ${ok ? 'tag-ok' : 'tag-err'}">${ok ? '✓ Correct' : `✗ Answer: ${letters[q.ans]}`}</span>` : ''}
             </div>
-            <p class="q-text">${idx + 1}. ${escapeHtml(q.q)}</p>
+            <p class="q-text">${idx + 1}. ${fmtText(q.q)}</p>
             <div class="mcq-grid">
               ${q.opts.map((opt, oi) => {
                 let cls = '';
@@ -6099,10 +6104,10 @@
                   if (oi === q.ans) cls = 'is-correct';
                   else if (oi === chosen) cls = 'is-wrong';
                 }
-                return `<button type="button" class="mcq-btn ${cls}" data-opt="${oi}"><span class="opt-letter">${letters[oi]}</span><span>${escapeHtml(opt)}</span></button>`;
+                return `<button type="button" class="mcq-btn ${cls}" data-opt="${oi}"><span class="opt-letter">${letters[oi]}</span><span>${fmtText(opt)}</span></button>`;
               }).join('')}
             </div>
-            ${answered ? `<div class="exp-box"><strong>Explanation:</strong> ${escapeHtml(q.exp)}<div class="mm"><strong>မြန်မာအကြံပြုချက်:</strong> ${escapeHtml(q.mm)}</div></div>` : ''}
+            ${answered ? `<div class="exp-box"><strong>Explanation:</strong> ${fmtText(q.exp)}<div class="mm"><strong>မြန်မာအကြံပြုချက်:</strong> ${fmtText(q.mm)}</div></div>` : ''}
           </article>
         `;
       }).join('');
@@ -6284,12 +6289,12 @@
               ${q.sec ? `<span class="tag tag-sec">Sec ${escapeHtml(q.sec)}</span>` : ''}
               ${simState.submitted ? `<span class="tag tag-res ${ok ? 'tag-ok' : 'tag-err'}">${ok ? '✓ 1/1' : `✗ 0/1 (Ans: ${q.ans ? 'TRUE' : 'FALSE'})`}</span>` : ''}
             </div>
-            <p class="q-text">${escapeHtml(q.q)}</p>
+            <p class="q-text">${fmtText(q.q)}</p>
             <div class="tf-row">
               <button type="button" class="choice-btn ${!simState.submitted ? (chosen === true ? 'selected' : '') : (q.ans === true ? 'is-correct' : (chosen === true ? 'is-wrong' : ''))}" ${simState.submitted ? 'disabled' : ''} data-val="true">TRUE</button>
               <button type="button" class="choice-btn ${!simState.submitted ? (chosen === false ? 'selected' : '') : (q.ans === false ? 'is-correct' : (chosen === false ? 'is-wrong' : ''))}" ${simState.submitted ? 'disabled' : ''} data-val="false">FALSE</button>
             </div>
-            ${simState.submitted ? `<div class="exp-box"><strong>Explanation:</strong> ${escapeHtml(q.exp)}<div class="mm"><strong>မြန်မာအကြံပြုချက်:</strong> ${escapeHtml(q.mm)}</div></div>` : ''}
+            ${simState.submitted ? `<div class="exp-box"><strong>Explanation:</strong> ${fmtText(q.exp)}<div class="mm"><strong>မြန်မာအကြံပြုချက်:</strong> ${fmtText(q.mm)}</div></div>` : ''}
           </article>
         `;
       });
@@ -6308,13 +6313,13 @@
               <span class="tag tag-id">Q2 (${idx + 1})</span>
               <span class="tag tag-ch">Ch ${q.ch}</span>
               ${q.sec ? `<span class="tag tag-sec">Sec ${escapeHtml(q.sec)}</span>` : ''}
-              ${simState.submitted ? `<span class="tag tag-res ${ok ? 'tag-ok' : 'tag-err'}">${ok ? '✓ 1/1' : `✗ 0/1 (Ans: ${escapeHtml(q.display)})`}</span>` : ''}
+              ${simState.submitted ? `<span class="tag tag-res ${ok ? 'tag-ok' : 'tag-err'}">${ok ? '✓ 1/1' : `✗ 0/1 (Ans: ${fmtText(q.display)})`}</span>` : ''}
             </div>
-            <p class="q-text">${escapeHtml(q.q)}</p>
+            <p class="q-text">${fmtText(q.q)}</p>
             <div class="fill-row">
               <input type="text" class="fill-input" value="${escapeHtml(val)}" ${simState.submitted ? 'disabled' : ''} placeholder="Your answer..." aria-label="Simulator fill ${idx + 1}">
             </div>
-            ${simState.submitted ? `<div class="exp-box"><strong>Correct Answer:</strong> <code>${escapeHtml(q.display)}</code> — ${escapeHtml(q.exp)}<div class="mm"><strong>မြန်မာအကြံပြုချက်:</strong> ${escapeHtml(q.mm)}</div></div>` : ''}
+            ${simState.submitted ? `<div class="exp-box"><strong>Correct Answer:</strong> <code>${fmtText(q.display)}</code> — ${fmtText(q.exp)}<div class="mm"><strong>မြန်မာအကြံပြုချက်:</strong> ${fmtText(q.mm)}</div></div>` : ''}
           </article>
         `;
       });
@@ -6335,7 +6340,7 @@
               ${q.sec ? `<span class="tag tag-sec">Sec ${escapeHtml(q.sec)}</span>` : ''}
               ${simState.submitted ? `<span class="tag tag-res ${ok ? 'tag-ok' : 'tag-err'}">${ok ? '✓ 1/1' : `✗ 0/1 (Ans: ${letters[q.ans]})`}</span>` : ''}
             </div>
-            <p class="q-text">${escapeHtml(q.q)}</p>
+            <p class="q-text">${fmtText(q.q)}</p>
             <div class="mcq-grid">
               ${q.opts.map((opt, oi) => {
                 let cls = '';
@@ -6345,10 +6350,10 @@
                   if (oi === q.ans) cls = 'is-correct';
                   else if (oi === chosen) cls = 'is-wrong';
                 }
-                return `<button type="button" class="mcq-btn ${cls}" ${simState.submitted ? 'disabled' : ''} data-opt="${oi}"><span class="opt-letter">${letters[oi]}</span><span>${escapeHtml(opt)}</span></button>`;
+                return `<button type="button" class="mcq-btn ${cls}" ${simState.submitted ? 'disabled' : ''} data-opt="${oi}"><span class="opt-letter">${letters[oi]}</span><span>${fmtText(opt)}</span></button>`;
               }).join('')}
             </div>
-            ${simState.submitted ? `<div class="exp-box"><strong>Explanation:</strong> ${escapeHtml(q.exp)}<div class="mm"><strong>မြန်မာအကြံပြုချက်:</strong> ${escapeHtml(q.mm)}</div></div>` : ''}
+            ${simState.submitted ? `<div class="exp-box"><strong>Explanation:</strong> ${fmtText(q.exp)}<div class="mm"><strong>မြန်မာအကြံပြုချက်:</strong> ${fmtText(q.mm)}</div></div>` : ''}
           </article>
         `;
       });

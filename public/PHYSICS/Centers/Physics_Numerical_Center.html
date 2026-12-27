@@ -1933,6 +1933,9 @@
         return;
       }
 
+      const fmtEq = (s) => (window.ThinkMath ? window.ThinkMath.formatInlineEquation(s) : escapeHtml(s));
+      const fmtSub = (s) => (window.ThinkMath ? window.ThinkMath.formatSubscripts(escapeHtml(s)) : escapeHtml(s));
+
       list.innerHTML = items.map(p => {
         const isSolved = !!solvedMap[p.id];
         const savedVal = isSolved && solvedMap[p.id].val !== undefined ? solvedMap[p.id].val : '';
@@ -1946,8 +1949,8 @@
               <span class="yield-tag">${escapeHtml(p.tag)}</span>
               ${isSolved ? `<span class="solved-pill">✓ Solved</span>` : ''}
             </div>
-            <h3>${escapeHtml(p.title)}</h3>
-            <p class="problem-q">${escapeHtml(p.q)}</p>
+            <h3>${fmtSub(p.title)}</h3>
+            <p class="problem-q">${fmtSub(p.q)}</p>
             <div class="answer-row">
               <div class="input-group">
                 <input type="text" inputmode="decimal" autocomplete="off"
@@ -1965,17 +1968,17 @@
               ${isSolved ? `✓ Correct! Accepted answer: ${escapeHtml(p.displayAns)} — မှန်ကန်ပါသည်။` : ''}
             </div>
             <div class="panel-box hint-box" id="hint-${p.id}">
-              <div><strong>Formula:</strong> ${escapeHtml(p.hintFormula)}</div>
-              <div style="margin-top:4px"><strong>Given:</strong> ${escapeHtml(p.hintGiven)}</div>
+              <div><strong>Formula:</strong> ${fmtEq(p.hintFormula)}</div>
+              <div style="margin-top:4px"><strong>Given:</strong> ${fmtSub(p.hintGiven)}</div>
             </div>
             <div class="panel-box sol-box" id="sol-${p.id}">
               <div class="sol-grid">
-                <div class="sol-step"><span class="sol-key">Given</span><span>${escapeHtml(p.given)}</span></div>
-                <div class="sol-step"><span class="sol-key">Formula</span><span><strong>${escapeHtml(p.formula)}</strong></span></div>
-                <div class="sol-step"><span class="sol-key">Calculation</span><span>${escapeHtml(p.calc)}</span></div>
-                <div class="sol-step"><span class="sol-key">Final Answer</span><span><span class="final-ans-pill">${escapeHtml(p.displayAns)}</span></span></div>
+                <div class="sol-step"><span class="sol-key">Given</span><span>${fmtSub(p.given)}</span></div>
+                <div class="sol-step"><span class="sol-key">Formula</span><span><strong>${fmtEq(p.formula)}</strong></span></div>
+                <div class="sol-step"><span class="sol-key">Calculation</span><span>${fmtSub(p.calc)}</span></div>
+                <div class="sol-step"><span class="sol-key">Final Answer</span><span><span class="final-ans-pill">${fmtSub(p.displayAns)}</span></span></div>
               </div>
-              <div class="mm-tip"><strong>စာမေးပွဲအကြံပြုချက် (Exam Tip):</strong> ${escapeHtml(p.tip)}</div>
+              <div class="mm-tip"><strong>စာမေးပွဲအကြံပြုချက် (Exam Tip):</strong> ${fmtSub(p.tip)}</div>
             </div>
           </article>
         `;

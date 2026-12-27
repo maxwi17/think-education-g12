@@ -638,3 +638,348 @@ html[data-theme="dark"] .err {
 ::-webkit-scrollbar-thumb:hover {
   background: #064e3b;
 }
+
+/* ==========================================================================
+   12. Textbook Physics & Math Equation Formatting (100% Offline, Light & Dark)
+   Clean stacked fractions, real radicals, separated equation rows, real subs
+   ========================================================================== */
+.f-expr-box {
+  background: #f4faf6 !important;
+  border: 1px solid #cce2d5 !important;
+  color: #16251f !important;
+  padding: 12px 14px !important;
+  border-radius: 12px !important;
+  text-align: center;
+}
+
+html[data-theme="dark"] .f-expr-box {
+  background: #0e1e18 !important;
+  border-color: #26483b !important;
+  color: #f1f8f3 !important;
+}
+
+html[data-theme="dark"] .f-symbols {
+  background: #142720 !important;
+  border-color: #234236 !important;
+  color: #cde0d6 !important;
+}
+
+html[data-theme="dark"] .f-symbols b,
+html[data-theme="dark"] .f-symbols strong {
+  color: #c9f445 !important;
+}
+
+html[data-theme="dark"] .f-mm {
+  color: #b4cbc0 !important;
+}
+
+html[data-theme="dark"] .f-tip {
+  background: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(245, 158, 11, 0.36) !important;
+  color: #fde68a !important;
+}
+
+html[data-theme="dark"] .f-tip b {
+  color: #fcd34d !important;
+}
+
+.unit-pill {
+  background: #064e3b !important;
+  color: #f1f8f3 !important;
+}
+
+html[data-theme="dark"] .unit-pill {
+  background: #18362b !important;
+  color: #c9f445 !important;
+  border: 1px solid #2c5a49;
+}
+
+/* Stacked Equation Rows (replaces confusing | pipes) */
+.te-eq-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
+
+.te-eq-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 8px;
+  width: 100%;
+  padding: 4px 2px;
+  font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: inherit;
+}
+
+.te-eq-stack .te-eq-row + .te-eq-row {
+  border-top: 1px dashed rgba(6, 78, 59, 0.2);
+  padding-top: 9px;
+}
+
+html[data-theme="dark"] .te-eq-stack .te-eq-row + .te-eq-row {
+  border-top-color: rgba(201, 244, 69, 0.2);
+}
+
+.te-eq-math {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1.45;
+}
+
+.te-eq-label {
+  font-family: var(--te-font);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(6, 78, 59, 0.11);
+  color: #064e3b;
+  line-height: 1.35;
+}
+
+html[data-theme="dark"] .te-eq-label {
+  background: rgba(201, 244, 69, 0.14);
+  color: #c9f445;
+}
+
+.te-eq-note {
+  font-family: var(--te-font);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--te-muted);
+  background: rgba(6, 78, 59, 0.06);
+  padding: 2px 7px;
+  border-radius: 6px;
+  margin-left: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+html[data-theme="dark"] .te-eq-note {
+  background: rgba(255, 255, 255, 0.06);
+  color: #9bb5a8;
+}
+
+.te-note-lbl {
+  font-weight: 700;
+  color: #064e3b;
+}
+
+html[data-theme="dark"] .te-note-lbl {
+  color: #c9f445;
+}
+
+/* Real Textbook Stacked Fractions (replaces confusing / slashes) */
+.te-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.te-frac > .te-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px 2px;
+  border-bottom: 1.8px solid currentColor;
+  font-size: 0.92em;
+  white-space: nowrap;
+}
+
+.te-frac > .te-den {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 5px 0;
+  font-size: 0.92em;
+  white-space: nowrap;
+}
+
+.te-frac.te-frac-sm {
+  margin: 0 2px;
+  font-size: 0.8em;
+}
+
+.te-frac.te-frac-sm > .te-num {
+  padding: 0 3px 1px;
+  border-bottom-width: 1.4px;
+}
+
+.te-frac.te-frac-sm > .te-den {
+  padding: 1px 3px 0;
+}
+
+.te-frac-wrap {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 2px;
+}
+
+/* Nested fractions (e.g. v²/c² inside relativity square root) */
+.te-frac .te-frac {
+  font-size: 0.84em;
+  margin: 0 2px;
+}
+
+.te-frac .te-frac > .te-num {
+  border-bottom-width: 1.3px;
+  padding: 0 3px 1px;
+}
+
+.te-frac .te-frac > .te-den {
+  padding: 1px 3px 0;
+}
+
+/* Tall Parentheses Around Fractions */
+.te-paren-group {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 2px;
+}
+
+.te-paren {
+  font-weight: 400;
+  font-size: 1.55em;
+  line-height: 1;
+  transform: scaleY(1.12);
+  opacity: 0.78;
+  margin: 0 1px;
+}
+
+/* Real Textbook Square Root Radical + Overbar */
+.te-sqrt {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+  margin: 0 2px;
+}
+
+.te-rad {
+  font-size: 1.22em;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  padding-right: 1px;
+  font-weight: 400;
+}
+
+.te-radicand {
+  display: inline-flex;
+  align-items: center;
+  border-top: 1.7px solid currentColor;
+  padding: 2px 4px 0 3px;
+  margin-top: 1px;
+}
+
+/* Operators & Arrows */
+.te-op {
+  margin: 0 3px;
+  font-weight: 700;
+}
+
+.te-arrow {
+  margin: 0 6px;
+  color: #064e3b;
+  font-weight: 800;
+}
+
+html[data-theme="dark"] .te-arrow {
+  color: #c9f445;
+}
+
+.te-kw {
+  font-family: var(--te-font);
+  font-size: 0.78em;
+  font-weight: 600;
+  color: var(--te-muted);
+  margin: 0 4px;
+}
+
+.te-comma {
+  margin-right: 4px;
+}
+
+/* Subscripts & Superscripts */
+.te-eq-math sub,
+.te-inline-math sub,
+.f-symbols sub,
+.f-mm sub,
+.f-tip sub,
+.q-text sub,
+.opt-btn sub,
+.q-feedback sub,
+.sol-step sub,
+.hint-box sub,
+.formula-pill sub,
+.model-box sub,
+.rubric-list sub,
+.def-text sub,
+.const-sym sub {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: sub;
+  font-weight: 700;
+}
+
+.te-eq-math sup,
+.te-inline-math sup,
+.formula-pill sup {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: super;
+}
+
+sup.te-sup-frac {
+  vertical-align: 0.55em;
+  font-size: 0.68em;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Inline math pill & numerical solution formula alignment */
+.te-inline-math {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.te-inline-math .te-frac {
+  font-size: 0.9em;
+}
+
+.te-inline-math .te-eq-row {
+  font-size: 1em;
+  justify-content: flex-start;
+  width: auto;
+  padding: 1px 0;
+}
+
+.formula-pill {
+  display: inline-flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px !important;
+  vertical-align: middle;
+}
+

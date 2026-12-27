@@ -1839,6 +1839,10 @@
         return;
       }
 
+      const fmtEq = (s) => (window.ThinkMath ? window.ThinkMath.formatEquationBlock(s) : s);
+      const fmtUnits = (s) => (window.ThinkMath ? window.ThinkMath.formatUnits(s) : `<span class="unit-pill">${s}</span>`);
+      const fmtSub = (s) => (window.ThinkMath ? window.ThinkMath.formatSubscripts(s) : s);
+
       grid.innerHTML = filtered.map(f => {
         const isSaved = bookmarks.has(f.id);
         const isHidden = recallMode && !revealedSet.has(f.id);
@@ -1856,17 +1860,17 @@
             <h3 class="f-title">${f.title}</h3>
             <div class="recall-mask ${isHidden ? 'recall-hidden' : ''}" data-reveal="${f.id}">
               <div class="recall-secret">
-                <div class="f-expr-box">${f.expr}</div>
+                <div class="f-expr-box">${fmtEq(f.expr)}</div>
                 <div class="f-unit-row" style="margin-top:9px">
                   <strong style="color:var(--muted)">SI Unit:</strong>
-                  <span class="unit-pill">${f.unit}</span>
+                  ${fmtUnits(f.unit)}
                 </div>
               </div>
               <div class="recall-overlay">Tap to Reveal Formula &amp; SI Unit</div>
             </div>
-            <div class="f-symbols">${f.symbols}</div>
-            <p class="f-mm mm" lang="my">${f.mm}</p>
-            <div class="f-tip"><b>Exam Trap Tip:</b> ${f.tip}</div>
+            <div class="f-symbols">${fmtSub(f.symbols)}</div>
+            <p class="f-mm mm" lang="my">${fmtSub(f.mm)}</p>
+            <div class="f-tip"><b>Exam Trap Tip:</b> ${fmtSub(f.tip)}</div>
           </article>
         `;
       }).join('');
@@ -1921,14 +1925,15 @@
         tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--muted)">No matching constants or conversions found.</td></tr>`;
         return;
       }
+      const fmtSub = (s) => (window.ThinkMath ? window.ThinkMath.formatSubscripts(s) : s);
       tbody.innerHTML = rows.map((c, idx) => `
         <tr>
           <td style="color:var(--muted);font-weight:700">${idx + 1}</td>
-          <td><span class="const-sym">${c.sym}</span></td>
-          <td style="font-weight:700;color:var(--navy)">${c.name}</td>
-          <td class="const-val">${c.val}</td>
+          <td><span class="const-sym">${fmtSub(c.sym)}</span></td>
+          <td style="font-weight:700;color:var(--navy)">${fmtSub(c.name)}</td>
+          <td class="const-val">${fmtSub(c.val)}</td>
           <td><span class="cat-tag ${c.cat === 'conversion' ? 'conv' : ''}">${c.cat === 'conversion' ? 'Unit Conversion' : 'Constant'}</span></td>
-          <td class="mm" lang="my" style="font-size:13.5px;color:#2e445c">${c.usage}</td>
+          <td class="mm" lang="my" style="font-size:13.5px;color:#2e445c">${fmtSub(c.usage)}</td>
         </tr>
       `).join('');
     }
@@ -1966,6 +1971,8 @@
 
     function renderQuiz() {
       const list = document.getElementById('quizList');
+      const fmtSub = (s) => (window.ThinkMath ? window.ThinkMath.formatSubscripts(s) : s);
+      const fmtOpt = (s) => (window.ThinkMath && /[=\/]/.test(s) && !/^https?:/.test(s) ? window.ThinkMath.formatInlineEquation(s) : fmtSub(s));
       list.innerHTML = QUIZ.map((item, idx) => {
         const chosen = quizAnswers[idx];
         const isAnswered = chosen !== undefined;
@@ -1976,8 +1983,8 @@
               <span class="ch-badge">${CHAPTER_NAMES[item.ch]}</span>
               <span class="id-badge">Question ${idx + 1} / ${QUIZ.length}</span>
             </div>
-            <p class="q-text">${idx + 1}. ${item.q}</p>
-            <p class="q-mm mm" lang="my">${item.mm}</p>
+            <p class="q-text">${idx + 1}. ${fmtSub(item.q)}</p>
+            <p class="q-mm mm" lang="my">${fmtSub(item.mm)}</p>
             <div class="opt-grid">
               ${item.opts.map((opt, oi) => {
                 let cls = '';
@@ -1988,15 +1995,15 @@
                 return `
                   <button class="opt-btn ${cls}" type="button" data-q="${idx}" data-o="${oi}" ${isAnswered ? 'disabled' : ''}>
                     <span class="opt-letter">${LETTERS[oi]}</span>
-                    <span>${opt}</span>
+                    <span>${fmtOpt(opt)}</span>
                   </button>
                 `;
               }).join('')}
             </div>
             <div class="q-feedback ${isAnswered ? 'show ' + (isCorrect ? 'good' : 'bad') : ''}">
-              <strong>${isCorrect ? '✓ Correct!' : '✗ Incorrect — Correct answer: ' + LETTERS[item.ans] + ' (' + item.opts[item.ans] + ')'}</strong><br>
-              ${item.exp}<br>
-              <span class="mm" lang="my">${item.expMm}</span>
+              <strong>${isCorrect ? '✓ Correct!' : '✗ Incorrect — Correct answer: ' + LETTERS[item.ans] + ' (' + fmtOpt(item.opts[item.ans]) + ')'}</strong><br>
+              ${fmtSub(item.exp)}<br>
+              <span class="mm" lang="my">${fmtSub(item.expMm)}</span>
             </div>
           </article>
         `;

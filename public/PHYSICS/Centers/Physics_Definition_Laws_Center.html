@@ -1877,6 +1877,8 @@
         return;
       }
 
+      const fmtSub = (s) => (window.ThinkMath ? window.ThinkMath.formatSubscripts(s) : s);
+
       grid.innerHTML = filtered.map(d => {
         const isSaved = bookmarks.has(d.id);
         const isHidden = recallMode && !revealedSet.has(d.id);
@@ -1892,18 +1894,18 @@
                 ${isSaved ? '★' : '☆'}
               </button>
             </div>
-            <h3 class="d-title">${d.title}</h3>
-            <p class="d-mm-title mm" lang="my">${d.mmTitle}</p>
+            <h3 class="d-title">${fmtSub(d.title)}</h3>
+            <p class="d-mm-title mm" lang="my">${fmtSub(d.mmTitle)}</p>
             <div class="recall-mask ${isHidden ? 'recall-hidden' : ''}" data-reveal="${d.id}">
               <div class="recall-secret">
                 <div class="d-body">
-                  <div>${d.def}</div>
-                  <p class="d-mm-exp mm" lang="my">${d.mm}</p>
+                  <div class="def-text">${fmtSub(d.def)}</div>
+                  <p class="d-mm-exp mm" lang="my">${fmtSub(d.mm)}</p>
                 </div>
               </div>
               <div class="recall-overlay">Tap to Reveal Exact Definition &amp; Keywords</div>
             </div>
-            <div class="d-note"><b>Exam Note:</b> ${d.note}</div>
+            <div class="d-note"><b>Exam Note:</b> ${fmtSub(d.note)}</div>
           </article>
         `;
       }).join('');
@@ -1947,18 +1949,19 @@
 
     // TAB 2: 14 COMPARISON TABLES
     function renderComparisonTables() {
+      const fmtSub = (s) => (window.ThinkMath ? window.ThinkMath.formatSubscripts(s) : s);
       document.getElementById('tocGrid').innerHTML = COMPARISON_TABLES.map(t =>
-        `<a class="toc-link" href="#${t.id}">${t.num}. ${t.title} <span style="color:var(--blue);font-size:11.5px">(${t.ch})</span></a>`
+        `<a class="toc-link" href="#${t.id}">${t.num}. ${fmtSub(t.title)} <span style="color:var(--blue);font-size:11.5px">(${t.ch})</span></a>`
       ).join('');
 
       document.getElementById('tablesHost').innerHTML = COMPARISON_TABLES.map(t => {
         const subHtml = t.subTable ? `
-          <div class="sub-table-title">${t.subTable.title}</div>
+          <div class="sub-table-title">${fmtSub(t.subTable.title)}</div>
           <div class="table-wrap">
             <table class="cmp-table">
-              <thead><tr>${t.subTable.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+              <thead><tr>${t.subTable.headers.map(h => `<th>${fmtSub(h)}</th>`).join('')}</tr></thead>
               <tbody>
-                ${t.subTable.rows.map(r => `<tr>${r.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}
+                ${t.subTable.rows.map(r => `<tr>${r.map(cell => `<td>${fmtSub(cell)}</td>`).join('')}</tr>`).join('')}
               </tbody>
             </table>
           </div>
@@ -1967,20 +1970,20 @@
         return `
           <article class="comp-card" id="${t.id}">
             <div class="comp-head">
-              <h3>Table ${t.num}: ${t.title}</h3>
+              <h3>Table ${t.num}: ${fmtSub(t.title)}</h3>
               <span class="comp-ch-tag">${t.ch}</span>
-              <p class="comp-mm mm" lang="my">${t.mm}</p>
+              <p class="comp-mm mm" lang="my">${fmtSub(t.mm)}</p>
             </div>
             <div class="table-wrap">
               <table class="cmp-table">
-                <thead><tr>${t.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                <thead><tr>${t.headers.map(h => `<th>${fmtSub(h)}</th>`).join('')}</tr></thead>
                 <tbody>
-                  ${t.rows.map(r => `<tr>${r.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}
+                  ${t.rows.map(r => `<tr>${r.map(cell => `<td>${fmtSub(cell)}</td>`).join('')}</tr>`).join('')}
                 </tbody>
               </table>
             </div>
             ${subHtml}
-            <div class="comp-foot"><b>${t.tip}</b></div>
+            <div class="comp-foot"><b>${fmtSub(t.tip)}</b></div>
           </article>
         `;
       }).join('');
@@ -2009,6 +2012,7 @@
 
     function renderQuiz() {
       const list = document.getElementById('quizList');
+      const fmtSub = (s) => (window.ThinkMath ? window.ThinkMath.formatSubscripts(s) : s);
       list.innerHTML = QUIZ.map((item, idx) => {
         const chosen = quizAnswers[idx];
         const isAnswered = chosen !== undefined;
@@ -2019,8 +2023,8 @@
               <span class="ch-badge">${CHAPTER_NAMES[item.ch]}</span>
               <span class="type-badge">Question ${idx + 1} / ${QUIZ.length}</span>
             </div>
-            <p class="q-text">${idx + 1}. ${item.q}</p>
-            <p class="q-mm mm" lang="my">${item.mm}</p>
+            <p class="q-text">${idx + 1}. ${fmtSub(item.q)}</p>
+            <p class="q-mm mm" lang="my">${fmtSub(item.mm)}</p>
             <div class="opt-grid">
               ${item.opts.map((opt, oi) => {
                 let cls = '';
@@ -2031,15 +2035,15 @@
                 return `
                   <button class="opt-btn ${cls}" type="button" data-q="${idx}" data-o="${oi}" ${isAnswered ? 'disabled' : ''}>
                     <span class="opt-letter">${LETTERS[oi]}</span>
-                    <span>${opt}</span>
+                    <span>${fmtSub(opt)}</span>
                   </button>
                 `;
               }).join('')}
             </div>
             <div class="q-feedback ${isAnswered ? 'show ' + (isCorrect ? 'good' : 'bad') : ''}">
-              <strong>${isCorrect ? '✓ Correct!' : '✗ Incorrect — Correct answer: ' + LETTERS[item.ans] + ' (' + item.opts[item.ans] + ')'}</strong><br>
-              ${item.exp}<br>
-              <span class="mm" lang="my">${item.expMm}</span>
+              <strong>${isCorrect ? '✓ Correct!' : '✗ Incorrect — Correct answer: ' + LETTERS[item.ans] + ' (' + fmtSub(item.opts[item.ans]) + ')'}</strong><br>
+              ${fmtSub(item.exp)}<br>
+              <span class="mm" lang="my">${fmtSub(item.expMm)}</span>
             </div>
           </article>
         `;
