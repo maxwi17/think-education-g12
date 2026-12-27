@@ -190,15 +190,28 @@ export function ExamHallView({
 
       {/* Level Filter Pills */}
       <div className="pill-filters" style={{ marginBottom: "22px" }} aria-label="Filter exams by level">
-        {LEVELS.map((lvl) => (
-          <button
-            key={lvl}
-            className={`pill-filter-btn ${levelFilter === lvl ? "active" : ""}`}
-            onClick={() => setLevelFilter(lvl)}
-          >
-            {lvl === "All" ? t.allLevels : lvl}
-          </button>
-        ))}
+        {LEVELS.map((lvl) => {
+          const lvlLabel =
+            lvl === "All"
+              ? t.allLevels
+              : isMy
+                ? {
+                    "Past Paper": "မေးခွန်းဟောင်း",
+                    Foundation: "အခြေခံ",
+                    Mastery: "အလယ်အလတ်",
+                    Distinction: "ဂုဏ်ထူးအဆင့်",
+                  }[lvl] || lvl
+                : lvl;
+          return (
+            <button
+              key={lvl}
+              className={`pill-filter-btn ${levelFilter === lvl ? "active" : ""}`}
+              onClick={() => setLevelFilter(lvl)}
+            >
+              {lvlLabel}
+            </button>
+          );
+        })}
       </div>
 
       {/* Exam Cards */}
@@ -219,7 +232,7 @@ export function ExamHallView({
                   {exam.level && (
                     <span
                       className={`level-tag ${
-                        exam.level.includes("Official")
+                        exam.level.includes("Official") || exam.level.includes("Past")
                           ? "official"
                           : exam.level === "Distinction"
                           ? "distinction"
@@ -304,7 +317,7 @@ export function ExamHallView({
                 </div>
 
                 <button className="open-inline-btn" onClick={() => onOpenItem(exam)}>
-                  <span>Start Exam</span>
+                  <span>{isMy ? "စာမေးပွဲ စဖြေရန်" : "Start Exam"}</span>
                   <ArrowUpRight size={14} />
                 </button>
               </div>

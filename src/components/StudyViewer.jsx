@@ -163,7 +163,7 @@ export function StudyViewer({
         <div className="viewer-left">
           <button id="viewer-back-btn" className="viewer-back-btn" onClick={onClose}>
             <ArrowLeft size={15} />
-            <span>Back</span>
+            <span>{isMy ? "နောက်သို့" : "Back"}</span>
           </button>
 
           <div className="viewer-title-group">

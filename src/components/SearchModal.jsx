@@ -68,7 +68,11 @@ export function SearchModal({ open, onClose, onOpenItem, isPremium, lang, t }) {
         <div className="search-results">
           {results.length === 0 ? (
             <div className="empty-state" style={{ padding: "32px 16px" }}>
-              <p>No lessons matched &ldquo;{query}&rdquo;.</p>
+              <p>
+                {lang === "my"
+                  ? `“${query}” နှင့် ကိုက်ညီသော သင်ခန်းစာ မတွေ့ပါ။`
+                  : `No lessons matched “${query}”.`}
+              </p>
             </div>
           ) : (
             results.map((item) => (

@@ -17,6 +17,15 @@ import { SubjectIcon } from "./SubjectIcon";
 
 const MYANMAR_GROUPS = ["All", "Foundation", "Prose", "Poems", "Drama", "Writing"];
 
+const MYANMAR_GROUP_LABELS = {
+  All: { en: "All", my: "အားလုံး" },
+  Foundation: { en: "Foundation", my: "အခြေခံ" },
+  Prose: { en: "Prose", my: "စကားပြေ" },
+  Poems: { en: "Poems", my: "ကဗျာ" },
+  Drama: { en: "Drama", my: "ပြဇာတ်" },
+  Writing: { en: "Writing", my: "အရေးအသား" },
+};
+
 export function SubjectView({
   subject,
   state,
@@ -210,7 +219,7 @@ export function SubjectView({
               className={`pill-filter-btn ${myanmarGroup === grp ? "active" : ""}`}
               onClick={() => setMyanmarGroup(grp)}
             >
-              {grp === "All" ? t.allGroups : grp}
+              {MYANMAR_GROUP_LABELS[grp]?.[isMy ? "my" : "en"] || grp}
             </button>
           ))}
         </div>
@@ -219,7 +228,7 @@ export function SubjectView({
       {/* Items Grid */}
       {currentList.length === 0 ? (
         <div className="surface-card empty-state">
-          <p>No matching lessons found.</p>
+          <p>{isMy ? "ကိုက်ညီသော သင်ခန်းစာ မတွေ့ပါ။" : "No matching lessons found."}</p>
         </div>
       ) : (
         <div className="items-grid">

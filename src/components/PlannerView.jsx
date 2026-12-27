@@ -193,7 +193,9 @@ export function PlannerView({
           <div className="task-list">
             {state.tasks.length === 0 ? (
               <p className="section-sub" style={{ textAlign: "center", padding: "24px 0" }}>
-                All clear for today. Add a goal above whenever you are ready.
+                {lang === "my"
+                  ? "ယနေ့အတွက် အစီအစဉ် မရှိသေးပါ။ အပေါ်တွင် လေ့လာရန် ပန်းတိုင် ထည့်သွင်းနိုင်ပါသည်။"
+                  : "All clear for today. Add a goal above whenever you are ready."}
               </p>
             ) : (
               state.tasks.map((task) => {

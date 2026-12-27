@@ -93,7 +93,12 @@ export function SavedNotesView({
                 </button>
 
                 <div className="item-footer">
-                  <span className="item-code">{item.kind}</span>
+                  <span className="item-code">
+                    {lang === "my"
+                      ? { chapter: "သင်ခန်းစာ", center: "လေ့ကျင့်ရေးစင်တာ", exam: "အစမ်းစာမေးပွဲ" }[item.kind] ||
+                        item.kind
+                      : item.kind}
+                  </span>
                   <button className="open-inline-btn" onClick={() => onOpenItem(item)}>
                     <span>{t.openLesson}</span>
                     <ArrowUpRight size={14} />
