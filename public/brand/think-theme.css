@@ -114,15 +114,27 @@ html[data-theme="dark"] {
 /* 2. Base Canvas & Official Typography */
 html {
   scroll-behavior: smooth;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
   background-color: var(--te-canvas) !important;
   color: var(--te-ink) !important;
   font-family: var(--te-font) !important;
+  max-width: 100%;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 200ms ease, color 200ms ease;
+}
+
+img,
+svg,
+canvas,
+video {
+  max-width: 100%;
 }
 
 button,
