@@ -330,6 +330,10 @@ export default function App() {
     setState((prev) => ({ ...prev, studentName }));
   }, []);
 
+  const handleUpdateStrategy = useCallback((strategyProfile) => {
+    setState((prev) => ({ ...prev, strategyProfile }));
+  }, []);
+
   const handleLogMinute = useCallback((minutes) => {
     setState((prev) => ({
       ...prev,
@@ -346,6 +350,33 @@ export default function App() {
       ],
     }));
   }, []);
+
+  const handleAddTasksBatch = useCallback(
+    (items) => {
+      if (!Array.isArray(items) || items.length === 0) return 0;
+      const existing = new Set(state.tasks.map((tk) => tk.text.trim().toLowerCase()));
+      const fresh = [];
+      const baseTs = Date.now();
+      items.forEach((entry, idx) => {
+        const clean = (entry.text || "").trim();
+        if (!clean || existing.has(clean.toLowerCase())) return;
+        existing.add(clean.toLowerCase());
+        fresh.push({
+          id: `t-${baseTs}-${idx}`,
+          text: clean,
+          subjectId: entry.subjectId || "physics",
+          done: false,
+        });
+      });
+      if (fresh.length === 0) return 0;
+      setState((prev) => ({
+        ...prev,
+        tasks: [...fresh, ...prev.tasks],
+      }));
+      return fresh.length;
+    },
+    [state.tasks]
+  );
 
   const handleToggleTask = useCallback((taskId) => {
     setState((prev) => ({
@@ -481,7 +512,12 @@ export default function App() {
         {activeTab === "planner" && (
           <PlannerView
             state={state}
+            isPremium={isPremium}
+            onUpdateStrategy={handleUpdateStrategy}
+            onOpenItem={handleOpenItem}
+            onOpenPremium={handleOpenPremium}
             onAddTask={handleAddTask}
+            onAddTasksBatch={handleAddTasksBatch}
             onToggleTask={handleToggleTask}
             onDeleteTask={handleDeleteTask}
             onClearDoneTasks={handleClearDoneTasks}

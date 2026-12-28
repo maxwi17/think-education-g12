@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Calendar,
   Check,
   Crown,
   Download,
@@ -45,8 +46,8 @@ export function PremiumModal({
       onSetPlan("premium");
       setMsg(
         isMy
-          ? "Premium အထူးအဆင့် ဖွင့်ပြီးပါပြီ! စာမေးပွဲခန်းမနှင့် စမတ်လေ့ကျင့်ရေး ကိရိယာများကို အသုံးပြုနိုင်ပါပြီ။"
-          : "Think Education Premium unlocked! Exam Hall (44 full exams) and all Smart Revision tools are now active."
+          ? "Premium အထူးအဆင့် ဖွင့်ပြီးပါပြီ! စာမေးပွဲခန်းမ၊ ကိုယ်ပိုင်စာမေးပွဲ မဟာဗျူဟာနှင့် စမတ်လေ့ကျင့်ရေး ကိရိယာများကို အသုံးပြုနိုင်ပါပြီ။"
+          : "Think Education Premium unlocked! Exam Hall, Personal Exam Strategy, and all Smart Revision tools are now active."
       );
       setCode("");
     } else {
@@ -59,6 +60,11 @@ export function PremiumModal({
   };
 
   const features = [
+    {
+      icon: Calendar,
+      en: "Personal Exam Preparation Strategy — custom day-by-day timetable built from your exact days left, unfinished chapters across all 6 subjects, study hours, and weak subjects.",
+      my: "ကိုယ်ပိုင် စာမေးပွဲပြင်ဆင်မှု မဟာဗျူဟာ — စာမေးပွဲရန် ကျန်ရက်နှင့် ဘာသာ (၆) ခုမှ ကျန်ရှိသော အခန်းများအပေါ်မူတည်၍ သင့်အတွက် သီးသန့် နေ့စဉ်စာလေ့လာရန် ဇယား။",
+    },
     {
       icon: FileCheck2,
       en: "Matriculation Exam Hall (All 44 Full 100-Mark Exams) — timed papers, 2025–2026 predictions, and Distinction (80+) score tracking.",

@@ -9,6 +9,11 @@ const DEFAULT_STATE = {
   plan: "free", // "free" | "premium"
   studentName: "",
   examDate: "2027-03-11",
+  strategyProfile: {
+    goal: "6d",
+    dailyHours: 4,
+    weakSubjects: [],
+  },
   completedIds: [],
   bookmarkedIds: [],
   recentIds: [],
@@ -29,10 +34,18 @@ export function loadStudioState() {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
     if (!raw) return { ...DEFAULT_STATE };
     const parsed = JSON.parse(raw);
+    const sp = parsed.strategyProfile && typeof parsed.strategyProfile === "object"
+      ? parsed.strategyProfile
+      : {};
     return {
       ...DEFAULT_STATE,
       ...parsed,
       examDate: DEFAULT_STATE.examDate,
+      strategyProfile: {
+        goal: ["pass", "3d", "6d"].includes(sp.goal) ? sp.goal : "6d",
+        dailyHours: [2, 3, 4, 6].includes(Number(sp.dailyHours)) ? Number(sp.dailyHours) : 4,
+        weakSubjects: Array.isArray(sp.weakSubjects) ? sp.weakSubjects.slice(0, 3) : [],
+      },
       plan: parsed.plan === "premium" ? "premium" : "free",
       studentName: typeof parsed.studentName === "string" ? parsed.studentName : "",
       completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Circle, Pause, Play, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { SUBJECTS, SUBJECTS_BY_ID, getSubjectItems } from "../data/curriculum";
+import { ExamStrategySection } from "./ExamStrategySection";
 
 const TIMER_MODES = [
   { id: "focus25", minutes: 25 },
@@ -10,7 +11,12 @@ const TIMER_MODES = [
 
 export function PlannerView({
   state,
+  isPremium,
+  onUpdateStrategy,
+  onOpenItem,
+  onOpenPremium,
   onAddTask,
+  onAddTasksBatch,
   onToggleTask,
   onDeleteTask,
   onClearDoneTasks,
@@ -86,6 +92,17 @@ export function PlannerView({
           <p className="section-sub">{t.plannerSub}</p>
         </div>
       </div>
+
+      {/* Personalized Exam Preparation Strategy (Think Education Premium) */}
+      <ExamStrategySection
+        state={state}
+        isPremium={isPremium}
+        onUpdateStrategy={onUpdateStrategy}
+        onOpenItem={onOpenItem}
+        onOpenPremium={onOpenPremium}
+        onAddTasksBatch={onAddTasksBatch}
+        lang={lang}
+      />
 
       <section className="planner-grid">
         {/* Focus Timer */}
