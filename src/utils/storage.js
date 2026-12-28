@@ -14,6 +14,7 @@ const DEFAULT_STATE = {
     dailyHours: 4,
     weakSubjects: [],
   },
+  planCheckins: {}, // { ["YYYY-MM-DD"]: { done: number, total: number, updatedAt: ms } }
   completedIds: [],
   bookmarkedIds: [],
   recentIds: [],
@@ -46,6 +47,8 @@ export function loadStudioState() {
         dailyHours: [2, 3, 4, 6].includes(Number(sp.dailyHours)) ? Number(sp.dailyHours) : 4,
         weakSubjects: Array.isArray(sp.weakSubjects) ? sp.weakSubjects.slice(0, 3) : [],
       },
+      planCheckins:
+        parsed.planCheckins && typeof parsed.planCheckins === "object" ? parsed.planCheckins : {},
       plan: parsed.plan === "premium" ? "premium" : "free",
       studentName: typeof parsed.studentName === "string" ? parsed.studentName : "",
       completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],

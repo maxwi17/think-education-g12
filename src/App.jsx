@@ -334,6 +334,22 @@ export default function App() {
     setState((prev) => ({ ...prev, strategyProfile }));
   }, []);
 
+  const handleRecordPlanCheckin = useCallback((dateKey, entry) => {
+    if (!dateKey || !entry) return;
+    setState((prev) => ({
+      ...prev,
+      planCheckins: {
+        ...(prev.planCheckins || {}),
+        [dateKey]: {
+          plannedIds: Array.isArray(entry.plannedIds) ? entry.plannedIds : [],
+          done: Number(entry.done) || 0,
+          total: Number(entry.total) || 0,
+          updatedAt: Date.now(),
+        },
+      },
+    }));
+  }, []);
+
   const handleLogMinute = useCallback((minutes) => {
     setState((prev) => ({
       ...prev,
@@ -514,6 +530,8 @@ export default function App() {
             state={state}
             isPremium={isPremium}
             onUpdateStrategy={handleUpdateStrategy}
+            onToggleComplete={handleToggleComplete}
+            onRecordPlanCheckin={handleRecordPlanCheckin}
             onOpenItem={handleOpenItem}
             onOpenPremium={handleOpenPremium}
             onAddTask={handleAddTask}

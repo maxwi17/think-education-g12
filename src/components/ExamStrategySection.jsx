@@ -4,54 +4,85 @@ import {
   Calendar,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Circle,
   Clock,
   Copy,
   Crown,
   ListPlus,
   Lock,
   Printer,
+  SlidersHorizontal,
   Sparkles,
   Target,
 } from "lucide-react";
-import { SUBJECTS } from "../data/curriculum";
+import { ITEMS_BY_ID, SUBJECTS, SUBJECTS_BY_ID } from "../data/curriculum";
 import {
   DAILY_HOUR_OPTIONS,
   GOAL_OPTIONS,
-  buildExamStrategy,
   formatStrategyShareText,
 } from "../utils/examStrategy";
+import { getTodayDateKey } from "../utils/streak";
 
 const DEFAULT_PROFILE = { goal: "6d", dailyHours: 4, weakSubjects: [] };
 
 export function ExamStrategySection({
   state,
+  strategy,
   isPremium,
   onUpdateStrategy,
+  onToggleComplete,
+  onRecordPlanCheckin,
   onOpenItem,
   onOpenPremium,
   onAddTasksBatch,
   lang,
 }) {
   const isMy = lang === "my";
-  const [viewMode, setViewMode] = useState("week"); // "today" | "week" | "all"
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [viewMode, setViewMode] = useState("today"); // "today" | "week" | "all"
   const [phaseFilter, setPhaseFilter] = useState("all"); // "all" | 1 | 2 | 3
   const [copied, setCopied] = useState(false);
   const [sentToast, setSentToast] = useState("");
 
   const profile = state.strategyProfile || DEFAULT_PROFILE;
-
-  const strategy = useMemo(
-    () =>
-      buildExamStrategy({
-        examDate: state.examDate,
-        completedIds: state.completedIds,
-        profile,
-        isMy,
-      }),
-    [state.examDate, state.completedIds, profile, isMy]
-  );
-
   const completedSet = useMemo(() => new Set(state.completedIds), [state.completedIds]);
+  const todayKey = getTodayDateKey();
+  const todayCheckin = state.planCheckins?.[todayKey] || null;
+
+  // Keep today's pinned items stable when the student checks them off today so items don't jump away
+  const todayPinnedItems = useMemo(() => {
+    const plannedIds = Array.isArray(todayCheckin?.plannedIds) ? todayCheckin.plannedIds : [];
+    const baseItems = strategy.days[0]?.items || [];
+    if (plannedIds.length === 0) return baseItems;
+    const resolved = plannedIds.map((id) => ITEMS_BY_ID[id]).filter(Boolean);
+    return resolved.length > 0 ? resolved : baseItems;
+  }, [todayCheckin, strategy.days]);
+
+  const displayDays = useMemo(() => {
+    if (!strategy.days.length) return [];
+    const first = {
+      ...strategy.days[0],
+      items: todayPinnedItems,
+    };
+    return [first, ...strategy.days.slice(1)];
+  }, [strategy.days, todayPinnedItems]);
+
+  const handleTogglePlannedItem = (day, item) => {
+    const willBeDone = !completedSet.has(item.id);
+    onToggleComplete(item.id);
+
+    if (day.isToday) {
+      const ids = day.items.map((it) => it.id);
+      const doneCount = ids.filter((id) => (id === item.id ? willBeDone : completedSet.has(id))).length;
+      onRecordPlanCheckin(todayKey, {
+        plannedIds: ids,
+        done: doneCount,
+        total: ids.length,
+      });
+    }
+  };
 
   const toggleWeakSubject = (subjectId) => {
     const current = Array.isArray(profile.weakSubjects) ? profile.weakSubjects : [];
@@ -68,7 +99,7 @@ export function ExamStrategySection({
   };
 
   const handleSendTodayToChecklist = () => {
-    const todayPlan = strategy.days[0];
+    const todayPlan = displayDays[0];
     if (!todayPlan || todayPlan.items.length === 0) return;
     const newTasks = todayPlan.items.map((it) => ({
       text: `${it.code ? `${it.code} · ` : ""}${isMy ? it.titleMm || it.title : it.title}`,
@@ -79,12 +110,12 @@ export function ExamStrategySection({
       addedCount > 0
         ? isMy
           ? `ယနေ့အစီအစဉ် (${addedCount} ခု) ကို နေ့စဉ်စာရင်းထဲ ထည့်ပြီးပါပြီ!`
-          : `Added ${addedCount} item(s) to your Daily Checklist below!`
+          : `Added ${addedCount} item(s) to Tasks & Timer!`
         : isMy
           ? "ယနေ့အစီအစဉ်များ စာရင်းထဲတွင် ရှိပြီးသားဖြစ်ပါသည်။"
-          : "Today's plan is already in your Daily Checklist."
+          : "Today's plan is already in your Tasks list."
     );
-    setTimeout(() => setSentToast(""), 3200);
+    setTimeout(() => setSentToast(""), 3000);
   };
 
   const handleCopyStrategy = async () => {
@@ -92,312 +123,260 @@ export function ExamStrategySection({
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2400);
+      setTimeout(() => setCopied(false), 2200);
     } catch {
-      // fallback: silent
+      // ignore
     }
   };
 
-  const handlePrintStrategy = () => {
-    window.print();
-  };
-
-  const paceBadge =
-    strategy.paceStatus === "relaxed"
-      ? {
-          cls: "good",
-          label: isMy ? "အချိန်အလုံအလောက်ရှိသည် · သက်သောင့်သက်သာ" : "Comfortable Pace · Plenty of Time",
-        }
-      : strategy.paceStatus === "balanced"
-        ? {
-            cls: "balanced",
-            label: isMy ? "အချိန်ကိုက် မျှတသော အစီအစဉ်" : "On Track · Balanced Daily Pace",
-          }
-        : {
-            cls: "intense",
-            label: isMy
-              ? `အရှိန်မြှင့်ရန်လိုသည် (တစ်နေ့ ~${strategy.neededDailyHours} နာရီ ခန့်မှန်း)`
-              : `Fast Sprint Needed (~${strategy.neededDailyHours} hrs/day recommended)`,
-          };
-
   const visibleDays = useMemo(() => {
-    let list = strategy.days;
+    let list = displayDays;
     if (phaseFilter !== "all") {
       list = list.filter((d) => d.phase === phaseFilter);
     }
     if (viewMode === "today") return list.slice(0, 1);
     if (viewMode === "week") return list.slice(0, 7);
     return list;
-  }, [strategy.days, phaseFilter, viewMode]);
+  }, [displayDays, phaseFilter, viewMode]);
 
   const kindLabel = (kind) => {
     if (kind === "chapter") return isMy ? "သင်ခန်းစာ" : "Chapter";
     if (kind === "center") return isMy ? "လေ့ကျင့်ရေး" : "Practice";
-    return isMy ? "စာမေးပွဲ" : "100-Mark Exam";
+    return isMy ? "စာမေးပွဲ" : "Exam";
   };
+
+  const goalLabel = isMy ? strategy.goalConfig.my : strategy.goalConfig.en;
+  const weakSummary =
+    (profile.weakSubjects || []).length > 0
+      ? profile.weakSubjects
+          .map((id) => {
+            const s = SUBJECTS_BY_ID[id];
+            return s ? (isMy ? s.nameMm : s.nameEn) : id;
+          })
+          .join(", ")
+      : isMy
+        ? "ဘာသာစုံ မျှတစွာ"
+        : "Balanced (all 6)";
 
   // ==================== FREE USER LOCKED TEASER ====================
   if (!isPremium) {
-    const previewDay = strategy.days[0];
+    const previewDay = displayDays[0];
     return (
-      <section className="strategy-shell strategy-locked-card" aria-label="Personal Exam Strategy">
-        <div className="strategy-hero">
-          <div className="strategy-hero-left">
+      <section className="pl-card strategy-locked-card" aria-label="Personal Exam Strategy">
+        <div className="pl-lock-head">
+          <div className="pl-lock-head-copy">
             <span className="strategy-kicker">
-              <Crown size={13} />
+              <Crown size={12} />
               <span>{isMy ? "PREMIUM · ကိုယ်ပိုင် စာမေးပွဲ မဟာဗျူဟာ" : "PREMIUM · PERSONAL EXAM STRATEGY"}</span>
             </span>
-            <h2 className="strategy-title">
+            <h2 className="pl-lock-title">
               {isMy
-                ? `${strategy.daysLeft} ရက်အတွင်း ဘာသာ (၆) ခုလုံး ပြီးစီးမည့် ကိုယ်ပိုင်အစီအစဉ်`
+                ? `${strategy.daysLeft} ရက်အတွင်း ဘာသာ (၆) ခုလုံး ပြီးစီးမည့် ကိုယ်ပိုင်ဇယား`
                 : `Your Personal ${strategy.daysLeft}-Day Plan Across All 6 Subjects`}
             </h2>
-            <p className="strategy-sub">
+            <p className="pl-lock-sub">
               {isMy
-                ? `စာမေးပွဲရန် ${strategy.daysLeft} ရက်ကျန်ရှိပြီး ဘာသာ (၆) ခုမှ မပြီးသေးသော အခန်း ${strategy.remainingChaptersAll} ခန်း ကျန်ရှိနေပါသည်။ သင့်ပန်းတိုင်၊ နေ့စဉ်လေ့လာချိန်နှင့် အားနည်းသော ဘာသာရပ်ပေါ်မူတည်၍ နေ့စဉ်စာလေ့လာရန် ဇယားကို အလိုအလျောက် ဆွဲပေးပါသည်။`
-                : `You have ${strategy.daysLeft} days left and ${strategy.remainingChaptersAll} unfinished chapters across all 6 subjects. Unlock your custom day-by-day timetable tailored to your goal, daily hours, and weakest subjects.`}
+                ? `ကျန်အခန်း ${strategy.remainingChaptersAll} ခန်းကို စာမေးပွဲရက်မတိုင်မီ ပြီးစီးအောင် နေ့စဉ်ခွဲဝေပေးပြီး သင့်တိုးတက်မှုကို နေ့စဉ် မှတ်တမ်းတင်ပေးပါသည်။`
+                : `Automatically schedules your ${strategy.remainingChaptersAll} remaining chapters across ${strategy.daysLeft} days and tracks your daily completion.`}
             </p>
           </div>
-          <div className="strategy-hero-metrics">
-            <div className="strategy-metric-pill">
-              <strong>{strategy.daysLeft}</strong>
-              <span>{isMy ? "ရက်ကျန်" : "Days Left"}</span>
-            </div>
-            <div className="strategy-metric-pill">
-              <strong>{strategy.remainingChaptersAll}</strong>
-              <span>{isMy ? "ကျန်အခန်း" : "Chapters Left"}</span>
-            </div>
-            <div className="strategy-metric-pill">
-              <strong>{strategy.chaptersPerDay}</strong>
-              <span>{isMy ? "အခန်း / နေ့" : "Ch / Day"}</span>
-            </div>
-          </div>
+          <button
+            id="unlock-exam-strategy-btn"
+            type="button"
+            className="strategy-unlock-btn"
+            onClick={() =>
+              onOpenPremium(
+                isMy ? "ကိုယ်ပိုင် စာမေးပွဲပြင်ဆင်မှု မဟာဗျူဟာ" : "Personal Exam Preparation Strategy"
+              )
+            }
+          >
+            <Crown size={15} />
+            <span>{isMy ? "Premium ဖွင့်လှစ်ရန်" : "Unlock with Premium"}</span>
+          </button>
         </div>
 
-        <div className="strategy-locked-body">
-          <div className="strategy-phase-grid">
-            {strategy.phases.map((p) => (
-              <div key={p.id} className="strategy-phase-box">
-                <div className="strategy-phase-top">
-                  <span className="strategy-phase-num">{isMy ? p.titleMm : p.titleEn}</span>
-                  <span className="strategy-phase-days">
-                    {p.days} {isMy ? "ရက်" : "days"}
-                  </span>
-                </div>
-                <div className="strategy-phase-range">{p.range}</div>
-                <p className="strategy-phase-desc">{isMy ? p.descMm : p.descEn}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="strategy-teaser-blur-wrap">
-            <div className="strategy-teaser-blurred" aria-hidden="true">
-              {previewDay && (
-                <div className="strategy-day-card">
-                  <div className="strategy-day-head">
-                    <strong>
-                      {isMy ? `ရက် ၁ · ${previewDay.dateLabel}` : `Day 1 · ${previewDay.dateLabel}`}
-                    </strong>
-                    <span className="strategy-day-phase">{previewDay.phaseLabel}</span>
-                  </div>
-                  <div className="strategy-day-items">
-                    {previewDay.items.map((it) => (
-                      <div key={it.id} className="strategy-day-item">
-                        <span className="strategy-subj-tag">{it.shortCode}</span>
-                        <span>{isMy ? it.titleMm || it.title : it.title}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="strategy-lock-overlay">
-              <div className="strategy-lock-icon">
-                <Lock size={18} />
-              </div>
-              <div className="strategy-lock-copy">
-                <strong>
-                  {isMy
-                    ? "သင့်အတွက် သီးသန့် နေ့စဉ် စာမေးပွဲပြင်ဆင်မှု ဇယားကို ဖွင့်လှစ်ပါ"
-                    : "Unlock Your Personalized Day-by-Day Exam Roadmap"}
-                </strong>
+        <div className="pl-phases-row">
+          {strategy.phases.map((p) => (
+            <div key={p.id} className="pl-phase-chip">
+              <div className="pl-phase-chip-top">
+                <strong>{isMy ? p.titleMm : p.titleEn}</strong>
                 <span>
-                  {isMy
-                    ? "ဘာသာ (၆) ခု အခန်းအားလုံး · အားနည်းဘာသာ ဦးစားပေးစနစ် · နေ့စဉ်စာရင်းထဲ တိုက်ရိုက်ထည့်နိုင်"
-                    : "All 6 subjects balanced daily · Weak-subject priority · 1-tap Checklist & Parent Print"}
+                  {p.days} {isMy ? "ရက်" : "d"}
                 </span>
               </div>
-              <button
-                id="unlock-exam-strategy-btn"
-                type="button"
-                className="strategy-unlock-btn"
-                onClick={() =>
-                  onOpenPremium(
-                    isMy
-                      ? "ကိုယ်ပိုင် စာမေးပွဲပြင်ဆင်မှု မဟာဗျူဟာ"
-                      : "Personal Exam Preparation Strategy"
-                  )
-                }
-              >
-                <Crown size={15} />
-                <span>{isMy ? "Premium ဖွင့်လှစ်ရန်" : "Unlock with Premium"}</span>
-              </button>
+              <small>{p.range}</small>
             </div>
+          ))}
+        </div>
+
+        <div className="strategy-teaser-blur-wrap">
+          <div className="strategy-teaser-blurred" aria-hidden="true">
+            {previewDay && (
+              <div className="pl-day-card">
+                <div className="pl-day-head">
+                  <strong>{isMy ? `ရက် ၁ · ${previewDay.dateLabel}` : `Day 1 · ${previewDay.dateLabel}`}</strong>
+                  <span>{previewDay.phaseLabel}</span>
+                </div>
+                <div className="pl-day-rows">
+                  {previewDay.items.map((it) => (
+                    <div key={it.id} className="pl-plan-row">
+                      <span className="strategy-subj-tag">{it.shortCode}</span>
+                      <span>{isMy ? it.titleMm || it.title : it.title}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="pl-lock-overlay-simple">
+            <Lock size={16} />
+            <span>
+              {isMy
+                ? "နေ့စဉ်စာလေ့လာရန် ဇယားနှင့် တိုးတက်မှု မှတ်တမ်းကို Premium ဖြင့် ဖွင့်လှစ်ပါ"
+                : "Upgrade to unlock your day-by-day checklist, weak-subject priority & planning tracker"}
+            </span>
           </div>
         </div>
       </section>
     );
   }
 
-  // ==================== PREMIUM FULL INTERACTIVE STRATEGY ====================
+  // ==================== PREMIUM CLEAN STRATEGY WORKSPACE ====================
   return (
-    <section className="strategy-shell" aria-label="Personal Exam Preparation Strategy">
-      {/* Emerald Header Banner */}
-      <div className="strategy-hero">
-        <div className="strategy-hero-left">
-          <span className="strategy-kicker">
+    <section className="pl-strategy-wrap" aria-label="Personal Exam Preparation Strategy">
+      {/* Compact Quiet Settings Summary Bar (Collapsible!) */}
+      <div className="pl-settings-bar">
+        <div className="pl-settings-summary">
+          <span className="pl-settings-pill">
+            <Target size={13} />
+            <span>{goalLabel}</span>
+          </span>
+          <span className="pl-settings-pill">
+            <Clock size={13} />
+            <span>{isMy ? `တစ်နေ့ ${strategy.dailyHours} နာရီ` : `${strategy.dailyHours} hrs/day`}</span>
+          </span>
+          <span className="pl-settings-pill">
             <Sparkles size={13} />
             <span>
-              {isMy
-                ? "PREMIUM · သင့်အတွက် သီးသန့် စာမေးပွဲပြင်ဆင်မှု မဟာဗျူဟာ"
-                : "PREMIUM · PERSONAL EXAM PREPARATION STRATEGY"}
+              {isMy ? "ဦးစားပေး:" : "Priority:"} {weakSummary}
             </span>
           </span>
-          <h2 className="strategy-title">
-            {isMy
-              ? `${strategy.daysLeft} ရက်အတွင်း ဘာသာ (၆) ခုလုံး ပြီးစီးမည့် ကိုယ်ပိုင်ဇယား`
-              : `Your ${strategy.daysLeft}-Day Personal Roadmap (All 6 Subjects)`}
-          </h2>
-          <div className={`strategy-pace-badge ${paceBadge.cls}`}>
-            <Target size={13} />
-            <span>{paceBadge.label}</span>
-          </div>
         </div>
 
-        <div className="strategy-hero-metrics">
-          <div className="strategy-metric-pill">
-            <strong>{strategy.daysLeft}</strong>
-            <span>{isMy ? "ရက်ကျန်" : "Days Left"}</span>
-          </div>
-          <div className="strategy-metric-pill">
-            <strong>
-              {strategy.remainingChaptersAll}/{strategy.totalChaptersAll}
-            </strong>
-            <span>{isMy ? "ကျန်အခန်း" : "Chapters Left"}</span>
-          </div>
-          <div className="strategy-metric-pill">
-            <strong>{strategy.chaptersPerDay}</strong>
-            <span>{isMy ? "အခန်း / နေ့" : "Ch / Day"}</span>
-          </div>
-        </div>
+        <button
+          id="customize-plan-btn"
+          type="button"
+          className={`pl-customize-btn ${settingsOpen ? "open" : ""}`}
+          onClick={() => setSettingsOpen((v) => !v)}
+        >
+          <SlidersHorizontal size={13} />
+          <span>{isMy ? "အစီအစဉ် ပြင်ရန်" : "Customize"}</span>
+          {settingsOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+        </button>
       </div>
 
-      {/* 3 Quick Personalizer Controls */}
-      <div className="strategy-controls">
-        <div className="strategy-control-group">
-          <label className="strategy-control-label">
-            <Target size={13} />
-            <span>{isMy ? "၁။ စာမေးပွဲ ပန်းတိုင်" : "1. Target Goal"}</span>
-          </label>
-          <div className="strategy-pill-row">
-            {GOAL_OPTIONS.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                className={`strategy-opt-pill ${profile.goal === g.id ? "active" : ""}`}
-                onClick={() => onUpdateStrategy({ ...profile, goal: g.id })}
-              >
-                {isMy ? g.my : g.en}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="strategy-control-group">
-          <label className="strategy-control-label">
-            <Clock size={13} />
-            <span>{isMy ? "၂။ တစ်နေ့ လေ့လာနိုင်ချိန်" : "2. Study Time / Day"}</span>
-          </label>
-          <div className="strategy-pill-row">
-            {DAILY_HOUR_OPTIONS.map((hrs) => (
-              <button
-                key={hrs}
-                type="button"
-                className={`strategy-opt-pill ${profile.dailyHours === hrs ? "active" : ""}`}
-                onClick={() => onUpdateStrategy({ ...profile, dailyHours: hrs })}
-              >
-                {isMy ? `${hrs} နာရီ` : `${hrs} hrs`}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="strategy-control-group strategy-control-wide">
-          <label className="strategy-control-label">
-            <Sparkles size={13} />
-            <span>
-              {isMy
-                ? "၃။ အားနည်းသော ဘာသာရပ်များ ရွေးပါ (အများဆုံး ၃ ခု — ဦးစားပေးစီစဉ်ပေးမည်)"
-                : "3. Weakest Subjects (pick up to 3 — prioritized first)"}
-            </span>
-          </label>
-          <div className="strategy-pill-row">
-            {SUBJECTS.map((subj) => {
-              const selected = (profile.weakSubjects || []).includes(subj.id);
-              const stat = strategy.subjectStats.find((s) => s.subjectId === subj.id);
-              return (
+      {/* Collapsible Settings Drawer */}
+      {settingsOpen && (
+        <div className="pl-settings-drawer">
+          <div className="strategy-control-group">
+            <label className="strategy-control-label">
+              {isMy ? "၁။ စာမေးပွဲ ပန်းတိုင်" : "1. Target Goal"}
+            </label>
+            <div className="strategy-pill-row">
+              {GOAL_OPTIONS.map((g) => (
                 <button
-                  key={subj.id}
+                  key={g.id}
                   type="button"
-                  className={`strategy-opt-pill ${selected ? "active weak" : ""}`}
-                  onClick={() => toggleWeakSubject(subj.id)}
+                  className={`strategy-opt-pill ${profile.goal === g.id ? "active" : ""}`}
+                  onClick={() => onUpdateStrategy({ ...profile, goal: g.id })}
                 >
-                  <span>{isMy ? subj.nameMm : subj.nameEn}</span>
-                  <span className="strategy-mini-count">
-                    {stat ? `${stat.remainingChapters}` : "0"}
-                  </span>
+                  {isMy ? g.my : g.en}
                 </button>
-              );
-            })}
+              ))}
+            </div>
+          </div>
+
+          <div className="strategy-control-group">
+            <label className="strategy-control-label">
+              {isMy ? "၂။ တစ်နေ့ လေ့လာနိုင်ချိန်" : "2. Study Time / Day"}
+            </label>
+            <div className="strategy-pill-row">
+              {DAILY_HOUR_OPTIONS.map((hrs) => (
+                <button
+                  key={hrs}
+                  type="button"
+                  className={`strategy-opt-pill ${profile.dailyHours === hrs ? "active" : ""}`}
+                  onClick={() => onUpdateStrategy({ ...profile, dailyHours: hrs })}
+                >
+                  {isMy ? `${hrs} နာရီ` : `${hrs} hrs`}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="strategy-control-group strategy-control-wide">
+            <label className="strategy-control-label">
+              {isMy
+                ? "၃။ အားနည်းသော ဘာသာရပ်များ (အများဆုံး ၃ ခု)"
+                : "3. Weakest Subjects (up to 3 — scheduled earlier)"}
+            </label>
+            <div className="strategy-pill-row">
+              {SUBJECTS.map((subj) => {
+                const selected = (profile.weakSubjects || []).includes(subj.id);
+                const stat = strategy.subjectStats.find((s) => s.subjectId === subj.id);
+                return (
+                  <button
+                    key={subj.id}
+                    type="button"
+                    className={`strategy-opt-pill ${selected ? "active weak" : ""}`}
+                    onClick={() => toggleWeakSubject(subj.id)}
+                  >
+                    <span>{isMy ? subj.nameMm : subj.nameEn}</span>
+                    <span className="strategy-mini-count">{stat ? stat.remainingChapters : 0}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* 3-Phase Roadmap Strip */}
-      <div className="strategy-phase-grid">
+      {/* Compact 3-Phase Roadmap Strip */}
+      <div className="pl-phases-row">
         {strategy.phases.map((p) => {
           const isSelected = phaseFilter === p.id;
           return (
             <button
               key={p.id}
               type="button"
-              className={`strategy-phase-box clickable ${isSelected ? "active" : ""}`}
+              className={`pl-phase-chip clickable ${isSelected ? "active" : ""}`}
               onClick={() => setPhaseFilter(isSelected ? "all" : p.id)}
             >
-              <div className="strategy-phase-top">
-                <span className="strategy-phase-num">{isMy ? p.titleMm : p.titleEn}</span>
-                <span className="strategy-phase-days">
-                  {p.days} {isMy ? "ရက်" : "days"}
+              <div className="pl-phase-chip-top">
+                <strong>{isMy ? p.titleMm : p.titleEn}</strong>
+                <span>
+                  {p.days} {isMy ? "ရက်" : "d"}
                 </span>
               </div>
-              <div className="strategy-phase-range">
-                <Calendar size={12} />
-                <span>{p.range}</span>
-              </div>
-              <p className="strategy-phase-desc">{isMy ? p.descMm : p.descEn}</p>
+              <small>
+                <Calendar size={11} /> {p.range}
+              </small>
             </button>
           );
         })}
       </div>
 
-      {/* Schedule Toolbar */}
-      <div className="strategy-toolbar">
+      {/* Quiet View Switcher & Compact Actions */}
+      <div className="pl-schedule-bar">
         <div className="strategy-view-tabs">
           {[
             { id: "today", en: "Today", my: "ယနေ့" },
-            { id: "week", en: "Next 7 Days", my: "လာမည့် ၇ ရက်" },
-            { id: "all", en: `Full Plan (${strategy.days.length}d)`, my: `အားလုံး (${strategy.days.length} ရက်)` },
+            { id: "week", en: "7 Days", my: "၇ ရက်" },
+            {
+              id: "all",
+              en: `All (${displayDays.length}d)`,
+              my: `အားလုံး (${displayDays.length} ရက်)`,
+            },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -414,113 +393,129 @@ export function ExamStrategySection({
               className="strategy-clear-filter"
               onClick={() => setPhaseFilter("all")}
             >
-              {isMy ? "အဆင့်အားလုံးပြန်ကြည့်ရန်" : "Show all phases"}
+              {isMy ? "အားလုံး" : "All phases"}
             </button>
           )}
         </div>
 
-        <div className="strategy-actions-row">
+        <div className="pl-schedule-actions">
           <button
             id="send-today-checklist-btn"
             type="button"
-            className="strategy-action-btn primary"
+            className="pl-mini-btn"
             onClick={handleSendTodayToChecklist}
+            title={isMy ? "နေ့စဉ်စာရင်းထဲထည့်ရန်" : "Send Today to Tasks"}
           >
             <ListPlus size={14} />
-            <span>{isMy ? "ယနေ့အစီအစဉ် စာရင်းထဲထည့်ရန်" : "Send Today to Checklist"}</span>
+            <span>{isMy ? "စာရင်းထဲထည့်" : "Add to Tasks"}</span>
           </button>
           <button
             type="button"
-            className="strategy-action-btn"
+            className="pl-mini-btn"
             onClick={handleCopyStrategy}
+            title={isMy ? "ကူးယူရန်" : "Copy plan"}
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}
-            <span>
-              {copied
-                ? isMy
-                  ? "ကူးယူပြီး!"
-                  : "Copied!"
-                : isMy
-                  ? "မိဘထံ မျှဝေရန် ကူးယူမည်"
-                  : "Copy Plan"}
-            </span>
+            <span>{copied ? (isMy ? "ကူးပြီး" : "Copied") : isMy ? "ကူးယူ" : "Copy"}</span>
           </button>
           <button
             type="button"
-            className="strategy-action-btn"
-            onClick={handlePrintStrategy}
+            className="pl-mini-btn"
+            onClick={() => window.print()}
+            title={isMy ? "ပရင့်ထုတ်ရန်" : "Print plan"}
           >
             <Printer size={14} />
-            <span>{isMy ? "ပရင့်ထုတ်ရန်" : "Print"}</span>
           </button>
         </div>
       </div>
 
       {sentToast && <div className="strategy-toast">{sentToast}</div>}
 
-      {/* Day-by-Day Schedule Cards */}
-      <div className={`strategy-days-list ${viewMode === "all" ? "scrollable" : ""}`}>
-        {visibleDays.map((day) => (
-          <article
-            key={day.dayNum}
-            className={`strategy-day-card ${day.isToday ? "is-today" : ""}`}
-          >
-            <div className="strategy-day-head">
-              <div className="strategy-day-title-group">
-                <span className="strategy-day-badge">
-                  {day.isToday
-                    ? isMy
-                      ? "ယနေ့ · ရက် ၁"
-                      : "TODAY · DAY 1"
-                    : isMy
-                      ? `ရက် ${day.dayNum}`
-                      : `DAY ${day.dayNum}`}
-                </span>
-                <span className="strategy-day-date">{day.dateLabel}</span>
-              </div>
-              <span className={`strategy-day-phase phase-${day.phase}`}>{day.phaseLabel}</span>
-            </div>
+      {/* Clean Day Cards with Direct Check-Off Tracking */}
+      <div className={`pl-days-stack ${viewMode === "all" ? "scrollable" : ""}`}>
+        {visibleDays.map((day) => {
+          const dayDone = day.items.filter((it) => completedSet.has(it.id)).length;
+          const dayTotal = day.items.length;
+          const isDayComplete = dayTotal > 0 && dayDone === dayTotal;
 
-            <div className="strategy-day-items">
-              {day.items.map((item) => {
-                const done = completedSet.has(item.id);
-                const isWeak = (profile.weakSubjects || []).includes(item.subjectId);
-                return (
-                  <button
-                    key={`${day.dayNum}-${item.id}`}
-                    type="button"
-                    className={`strategy-day-item ${done ? "done" : ""}`}
-                    onClick={() => onOpenItem(item)}
-                  >
-                    <div className="strategy-day-item-left">
-                      {done ? (
-                        <CheckCircle2 size={16} className="strategy-done-icon" />
-                      ) : (
-                        <span className="strategy-subj-tag">{item.shortCode}</span>
-                      )}
-                      <div className="strategy-item-text">
-                        <span className="strategy-item-title">
+          return (
+            <article
+              key={day.dayNum}
+              className={`pl-day-card ${day.isToday ? "is-today" : ""} ${isDayComplete ? "is-complete" : ""}`}
+            >
+              <header className="pl-day-head">
+                <div className="pl-day-head-left">
+                  <span className="strategy-day-badge">
+                    {day.isToday
+                      ? isMy
+                        ? "ယနေ့"
+                        : "TODAY"
+                      : isMy
+                        ? `ရက် ${day.dayNum}`
+                        : `DAY ${day.dayNum}`}
+                  </span>
+                  <span className="pl-day-date">{day.dateLabel}</span>
+                </div>
+
+                <div className="pl-day-head-right">
+                  <span className={`pl-day-progress ${isDayComplete ? "done" : ""}`}>
+                    {isDayComplete
+                      ? isMy
+                        ? "✓ ပြီးစီးပြီး"
+                        : "✓ Done"
+                      : `${dayDone}/${dayTotal}`}
+                  </span>
+                </div>
+              </header>
+
+              <div className="pl-day-rows">
+                {day.items.map((item) => {
+                  const done = completedSet.has(item.id);
+                  const isWeak = (profile.weakSubjects || []).includes(item.subjectId);
+                  return (
+                    <div key={`${day.dayNum}-${item.id}`} className={`pl-plan-row ${done ? "done" : ""}`}>
+                      <button
+                        type="button"
+                        className={`pl-check-btn ${done ? "checked" : ""}`}
+                        onClick={() => handleTogglePlannedItem(day, item)}
+                        aria-label={done ? "Mark incomplete" : "Mark complete"}
+                        title={isMy ? "ပြီးစီးကြောင်း မှတ်ရန်" : "Check off as done"}
+                      >
+                        {done ? <CheckCircle2 size={18} /> : <Circle size={18} />}
+                      </button>
+
+                      <span className="strategy-subj-tag">{item.shortCode}</span>
+
+                      <button
+                        type="button"
+                        className="pl-row-title-btn"
+                        onClick={() => onOpenItem(item)}
+                      >
+                        <span className="pl-row-title">
                           {item.code ? `${item.code} · ` : ""}
                           {isMy ? item.titleMm || item.title : item.title}
                         </span>
-                        <span className="strategy-item-meta">
+                        <span className="pl-row-meta">
                           {isMy ? item.subjectNameMm : item.subjectNameEn} · {kindLabel(item.kind)}
                           {isWeak ? (isMy ? " · ဦးစားပေး" : " · Priority") : ""}
                         </span>
-                      </div>
-                    </div>
-                    <span className="strategy-open-link">
-                      <span>{isMy ? "ဖွင့်ရန်" : "Open"}</span>
-                      <ArrowRight size={13} />
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                      </button>
 
-            <p className="strategy-day-note">{day.focusNote}</p>
-          </article>
-        ))}
+                      <button
+                        type="button"
+                        className="pl-open-btn"
+                        onClick={() => onOpenItem(item)}
+                      >
+                        <span>{isMy ? "ဖွင့်ရန်" : "Open"}</span>
+                        <ArrowRight size={13} />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
