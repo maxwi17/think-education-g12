@@ -25,6 +25,7 @@ const TIMER_MODES = [
 ];
 
 const DEFAULT_PROFILE = { goal: "6d", dailyHours: 4, weakSubjects: [] };
+const EMPTY_CHECKINS = {};
 
 function getLast7DateKeys() {
   const keys = [];
@@ -131,7 +132,7 @@ export function PlannerView({
 
   // Live Planning Adherence Metrics
   const todayKey = getTodayDateKey();
-  const checkins = state.planCheckins || {};
+  const checkins = state.planCheckins || EMPTY_CHECKINS;
   const todayRecord = checkins[todayKey];
 
   const todayIds = useMemo(() => {

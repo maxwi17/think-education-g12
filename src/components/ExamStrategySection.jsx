@@ -56,7 +56,17 @@ export function ExamStrategySection({
     const plannedIds = Array.isArray(todayCheckin?.plannedIds) ? todayCheckin.plannedIds : [];
     const baseItems = strategy.days[0]?.items || [];
     if (plannedIds.length === 0) return baseItems;
-    const resolved = plannedIds.map((id) => ITEMS_BY_ID[id]).filter(Boolean);
+    const resolved = plannedIds
+      .map((id) => {
+        const raw = ITEMS_BY_ID[id];
+        if (!raw) return null;
+        const subj = SUBJECTS_BY_ID[raw.subjectId];
+        return {
+          ...raw,
+          shortCode: raw.shortCode || subj?.shortCode || "",
+        };
+      })
+      .filter(Boolean);
     return resolved.length > 0 ? resolved : baseItems;
   }, [todayCheckin, strategy.days]);
 
