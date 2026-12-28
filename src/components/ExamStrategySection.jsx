@@ -21,6 +21,8 @@ import {
   formatStrategyShareText,
 } from "../utils/examStrategy";
 
+const DEFAULT_PROFILE = { goal: "6d", dailyHours: 4, weakSubjects: [] };
+
 export function ExamStrategySection({
   state,
   isPremium,
@@ -36,7 +38,7 @@ export function ExamStrategySection({
   const [copied, setCopied] = useState(false);
   const [sentToast, setSentToast] = useState("");
 
-  const profile = state.strategyProfile || { goal: "6d", dailyHours: 4, weakSubjects: [] };
+  const profile = state.strategyProfile || DEFAULT_PROFILE;
 
   const strategy = useMemo(
     () =>

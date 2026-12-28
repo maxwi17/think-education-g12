@@ -5045,7 +5045,7 @@ main,
    Clean subject-tabbed list with aligned columns and zero visual clutter
    ========================================================================== */
 .eh-page {
-  max-width: 980px;
+  max-width: 1080px;
 }
 
 .eh-summary-bar {
@@ -5139,13 +5139,13 @@ main,
 .eh-subj-tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
+  gap: 5px;
+  padding: 6px 10px;
   border-radius: 10px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   transition: all 140ms ease;

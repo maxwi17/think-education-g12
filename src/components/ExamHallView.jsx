@@ -15,11 +15,14 @@ import { SubjectIcon } from "./SubjectIcon";
 
 const LEVELS = ["All", "Past Paper", "Foundation", "Mastery", "Distinction"];
 
+const MM_DIGIT_MAP = { "၀": "0", "၁": "1", "၂": "2", "၃": "3", "၄": "4", "၅": "5", "၆": "6", "၇": "7", "၈": "8", "၉": "9" };
+
 function getShortPaperBadge(exam) {
   if (exam.level?.includes("Past") || exam.level?.includes("Official") || exam.code?.includes("2024")) {
     return "2024";
   }
-  const m = (exam.code || exam.title || "").match(/(\d+)/);
+  const normalized = (exam.code || exam.title || "").replace(/[၀-၉]/g, (d) => MM_DIGIT_MAP[d] || d);
+  const m = normalized.match(/(\d+)/);
   if (m) return `M${Number(m[1])}`;
   return "EX";
 }
@@ -66,19 +69,18 @@ export function ExamHallView({
   const completedSet = useMemo(() => new Set(state.completedIds), [state.completedIds]);
   const bookmarkedSet = useMemo(() => new Set(state.bookmarkedIds), [state.bookmarkedIds]);
 
-  const matchesLevel = (exam) => {
-    if (levelFilter === "All") return true;
-    if (levelFilter === "Past Paper") {
-      return (
-        exam.level?.includes("Past") ||
-        exam.level?.includes("Practice") ||
-        exam.level?.includes("Official")
-      );
-    }
-    return exam.level?.includes(levelFilter);
-  };
-
   const groupedSubjects = useMemo(() => {
+    const matchesLevel = (exam) => {
+      if (levelFilter === "All") return true;
+      if (levelFilter === "Past Paper") {
+        return (
+          exam.level?.includes("Past") ||
+          exam.level?.includes("Practice") ||
+          exam.level?.includes("Official")
+        );
+      }
+      return exam.level?.includes(levelFilter);
+    };
     const targetSubjects =
       subjectFilter === "all" ? SUBJECTS : SUBJECTS.filter((s) => s.id === subjectFilter);
     return targetSubjects
