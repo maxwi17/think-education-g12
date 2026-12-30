@@ -5,23 +5,23 @@ import { SubjectIcon } from "./SubjectIcon";
 const SHORT_SUBTITLES = {
   physics: {
     en: "Mechanics, Waves & Circuits",
-    my: "ရွေ့လျားမှု၊ လှိုင်းနှင့် လျှပ်စစ်",
+    my: "Mechanics, Waves & Circuits",
   },
   chemistry: {
     en: "Bonding, Equilibrium & Organic",
-    my: "ဓာတ်ပေါင်း၊ ညီမျှခြင်းနှင့် အော်ဂဲနစ်",
+    my: "Bonding, Equilibrium & Organic",
   },
   mathematics: {
     en: "Calculus, Vectors & Matrices",
-    my: "ကဲကုလ၊ ဗက်တာနှင့် မက်ထရစ်",
+    my: "Calculus, Vectors & Matrices",
   },
   biology: {
     en: "Genetics, Plants & Physiology",
-    my: "မျိုးဗီဇ၊ အပင်နှင့် ဇီဝကမ္မဗေဒ",
+    my: "Genetics, Plants & Physiology",
   },
   english: {
     en: "12 Units, Grammar & Writing",
-    my: "သင်ခန်းစာ ၁၂ ခု၊ သဒ္ဒါနှင့် အရေးအသား",
+    my: "12 Units, Grammar & Writing",
   },
   myanmar: {
     en: "Prose, Poetry, Drama & Essays",
